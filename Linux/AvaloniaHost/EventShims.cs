@@ -45,10 +45,13 @@ namespace Emu68Imager.AvaloniaHost
 
         public static void AddMouseLeftButtonDown(InputElement element, EventHandler<PointerPressedEventArgs> handler)
         {
+            // Like WPF: a press that a control already handled (check box, button, text box) does
+            // not reach the parents' handlers. The scripts rely on that: the main window's handler
+            // refreshes the whole UI, which would cancel the click on the control.
             element.AddHandler(InputElement.PointerPressedEvent, (s, e) =>
             {
                 if (e.GetCurrentPoint(element).Properties.IsLeftButtonPressed) handler(s, e);
-            }, RoutingStrategies.Bubble, handledEventsToo: true);
+            }, RoutingStrategies.Bubble, handledEventsToo: false);
         }
 
         public static void AddMouseLeftButtonUp(InputElement element, EventHandler<PointerReleasedEventArgs> handler)
@@ -56,7 +59,7 @@ namespace Emu68Imager.AvaloniaHost
             element.AddHandler(InputElement.PointerReleasedEvent, (s, e) =>
             {
                 if (e.InitialPressMouseButton == MouseButton.Left) handler(s, e);
-            }, RoutingStrategies.Bubble, handledEventsToo: true);
+            }, RoutingStrategies.Bubble, handledEventsToo: false);
         }
 
         public static void AddMouseMove(InputElement element, EventHandler<PointerEventArgs> handler)
