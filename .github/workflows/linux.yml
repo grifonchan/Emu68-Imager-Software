@@ -50,7 +50,7 @@ jobs:
         timeout-minutes: 20
         env:
           EMU68IMAGER_AUTOTEST_DIR: ${{ runner.temp }}/shots/e2e
-          EMU68IMAGER_AUTOTEST_STEPS: "Disclaimer and Start Mode=wait,shot,click:Button_Acknowledge_Advanced;Emu68 Imager=wait,wait,xclick:DeleteFiles_CheckBox,wait,state:DeleteFiles_CheckBox,click:Button_SetupDisk,wait,wait,click:Button_StartPage,wait,xclick:LowSpeed_CheckBox,wait,state:LowSpeed_CheckBox,click:Button_SetupDisk,wait,wait,click:Button_StartPage,wait,xmove:5:5,wait,wait,xclick:LowSpeed_CheckBox,wait,state:LowSpeed_CheckBox,shot,close"
+          EMU68IMAGER_AUTOTEST_STEPS: "Disclaimer and Start Mode=wait,shot,click:Button_Acknowledge_Advanced;Set Image Size=wait,type:Input_ImageSize_Value:8,shot,click:OK_Button;Emu68 Imager=wait,wait,xclick:LowSpeed_CheckBox,wait,state:LowSpeed_CheckBox,click:Button_SetupDisk,wait,select:MediaSelect_Type_DropDown:Image,wait,shot,click:Button_SetImageSize,wait,wait,shot,click:Button_StartPage,wait,shot,close"
           GH_API_TOKEN: ${{ github.token }}
           EMU68IMAGER_DEBUG_INPUT: "1"
         run: |

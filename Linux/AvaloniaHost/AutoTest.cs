@@ -100,9 +100,11 @@ namespace Emu68Imager.AvaloniaHost
             {
                 if (!window.IsVisible || queue.Count == 0) { timer.Stop(); return; }
                 var step = queue.Dequeue();
+                // a step can open a dialog (nested loop): no further steps for this window meanwhile
+                timer.Stop();
                 try { Run(window, title, step); }
                 catch (Exception e) { Log($"step '{step}' failed: {e.GetBaseException().Message}"); }
-                if (step == "close") timer.Stop();
+                if (step != "close" && window.IsVisible) timer.Start();
             };
             timer.Start();
         }
@@ -196,6 +198,27 @@ namespace Emu68Imager.AvaloniaHost
                     Log($"cell {row},{col} not found ({rows.Count} rows)");
                 }
                 else Log($"grid '{parts[0]}' not found");
+                return;
+            }
+            if (step.StartsWith("select:"))
+            {
+                // select:ComboName:item text
+                var parts = step[7..].Split(':', 2);
+                if (UiHost.FindByName(window, parts[0]) is ComboBox combo)
+                {
+                    var item = combo.Items.Cast<object>().FirstOrDefault(i => string.Equals(i?.ToString(), parts[1], StringComparison.OrdinalIgnoreCase));
+                    Log(item == null ? $"'{parts[1]}' not in {parts[0]} ({string.Join(" | ", combo.Items.Cast<object>())})" : $"select {parts[1]} in {parts[0]}");
+                    if (item != null) combo.SelectedItem = item;
+                }
+                else Log($"combo '{parts[0]}' not found");
+                return;
+            }
+            if (step.StartsWith("type:"))
+            {
+                // type:TextBoxName:text
+                var parts = step[5..].Split(':', 2);
+                if (UiHost.FindByName(window, parts[0]) is TextBox box) { box.Text = parts[1]; Log($"typed '{parts[1]}' in {parts[0]}"); }
+                else Log($"text box '{parts[0]}' not found");
                 return;
             }
             if (step.StartsWith("state:"))

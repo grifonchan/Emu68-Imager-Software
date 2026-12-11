@@ -14,13 +14,16 @@ function New-GUIPartition {
     # exit
 
     if ($PartitionType -eq 'MBR' -and $PartitionSubType -eq 'FAT32'){
-        $NewPartition_XML = get-content '.\Assets\WPF\SetupDisk\PartitionMBR.xaml'
+        $NewPartition_Path = '.\Assets\WPF\SetupDisk\PartitionMBR.xaml'
+        $NewPartition_XML = get-content $NewPartition_Path
     }
     elseif ($PartitionType -eq 'MBR' -and $PartitionSubType -eq 'ID76'){
-        $NewPartition_XML = get-content '.\Assets\WPF\SetupDisk\PartitionID76.xaml'
+        $NewPartition_Path = '.\Assets\WPF\SetupDisk\PartitionID76.xaml'
+        $NewPartition_XML = get-content $NewPartition_Path
     }
     elseif ($PartitionType -eq 'Amiga'){
-        $NewPartition_XML = get-content '.\Assets\WPF\SetupDisk\PartitionAmiga.xaml'
+        $NewPartition_Path = '.\Assets\WPF\SetupDisk\PartitionAmiga.xaml'
+        $NewPartition_XML = get-content $NewPartition_Path
     }
     elseif ($PartitionType -eq 'GPT'){
         Write-ErrorMessage -Message "Coding Error - New-GUIPartition!"
@@ -52,11 +55,17 @@ function New-GUIPartition {
         $DefaultAmigaWorkPartition = $false
     }
 
-    [xml]$NewPartition_XAML = $NewPartition_XML -replace 'mc:Ignorable="d"','' -replace "x:N",'N' -replace '^<Win.*', '<Window'
+    if ($IsLinux) {
+        # Linux: the Avalonia version of the same layout (see Assets/Functions/Linux)
+        $NewPartition = (Import-AvaloniaXaml -WpfPath $NewPartition_Path).Root
+    }
+    else {
+        [xml]$NewPartition_XAML = $NewPartition_XML -replace 'mc:Ignorable="d"','' -replace "x:N",'N' -replace '^<Win.*', '<Window'
     
-    $reader = (New-Object System.Xml.XmlNodeReader $NewPartition_XAML)
+        $reader = (New-Object System.Xml.XmlNodeReader $NewPartition_XAML)
 
-    $NewPartition = [Windows.Markup.XamlReader]::Load( $reader)
+        $NewPartition = [Windows.Markup.XamlReader]::Load( $reader)
+    }
 
     $NewPartition | Add-Member -NotePropertyMembers @{
         PartitionName = $PartitionName
