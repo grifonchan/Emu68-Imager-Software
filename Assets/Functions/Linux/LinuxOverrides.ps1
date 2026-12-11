@@ -439,7 +439,7 @@ if ($IsLinux) {
     # own definitions, so every parameter keeps working.
     function Update-LinuxCasePathParameters {
         param ($Bound)
-        foreach ($name in 'Path', 'LiteralPath', 'Destination', 'FilePath') {
+        foreach ($name in 'Path', 'LiteralPath', 'Destination', 'DestinationPath', 'FilePath', 'OutFile', 'InFile') {
             if ($Bound.ContainsKey($name) -and $null -ne $Bound[$name]) {
                 $value = $Bound[$name]
                 if ($value -is [string]) { $Bound[$name] = Resolve-LinuxPathCase -Path $value }
@@ -450,7 +450,8 @@ if ($IsLinux) {
 
     foreach ($cmdName in 'Test-Path', 'New-Item', 'Get-ChildItem', 'Get-Item', 'Get-Content', 'Set-Content', 'Add-Content',
                          'Out-File', 'Remove-Item', 'Copy-Item', 'Move-Item', 'Rename-Item', 'Get-FileHash', 'Resolve-Path',
-                         'Push-Location', 'Set-Location', 'Expand-Archive', 'Get-ItemProperty') {
+                         'Push-Location', 'Set-Location', 'Expand-Archive', 'Get-ItemProperty', 'Import-Csv', 'Export-Csv',
+                         'Select-String', 'Invoke-WebRequest', 'Get-ItemPropertyValue', 'Clear-Content') {
         $cmd = Get-Command -Name $cmdName -CommandType Cmdlet -ErrorAction SilentlyContinue
         if (-not $cmd) { continue }
         $proxy = [System.Management.Automation.ProxyCommand]::Create([System.Management.Automation.CommandMetadata]::new($cmd))

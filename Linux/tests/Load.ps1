@@ -68,8 +68,19 @@ foreach ($name in $expected) {
     }
 }
 if ((Get-Command Test-Connection).CommandType -ne 'Function') { Fail 'Test-Connection still the cmdlet (needs ping)' }
-foreach ($c in 'Test-Path','New-Item','Get-ChildItem','Copy-Item','Remove-Item','Get-Content','Out-File','Get-FileHash') {
-    if ((Get-Command $c).CommandType -ne 'Function') { Fail "$c has no letter-case proxy" }
+# every cmdlet the scripts call with a file path must go through a letter-case proxy
+$pathParams = 'Path','LiteralPath','FilePath','Destination','DestinationPath','OutFile','InFile'
+$notFiles = 'Add-Type','Join-Path','Split-Path','Start-Job','Start-ThreadJob','Start-Process'
+$usedCmdlets = Get-ChildItem ./Assets, ./Script -Recurse -Include *.ps1 | Where-Object FullName -notmatch '[\\/]Linux[\\/]' | ForEach-Object {
+    $t = $null; $e = $null
+    $a = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+    $a.FindAll({ param($x) $x -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() }
+} | Where-Object { $_ } | Sort-Object -Unique
+foreach ($n in $usedCmdlets) {
+    $cmdlet = Get-Command -Name $n -CommandType Cmdlet -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $cmdlet -or $n -in $notFiles) { continue }
+    if (-not ($cmdlet.Parameters.Keys | Where-Object { $_ -in $pathParams })) { continue }
+    if ((Get-Command $n).CommandType -ne 'Function') { Fail "$n takes file paths but has no letter-case proxy" }
 }
 
 # letter case: files are found whatever the case, no duplicate folders are created
@@ -89,6 +100,10 @@ if ([Emu68Imager.AvaloniaHost.CaseFile]::ReadAllBytes("$caseRoot/adffiles/GLOWIC
 'x' | Out-File -FilePath "$caseRoot/enc.txt" -Encoding utf8
 'y' | Set-Content -Path "$caseRoot/enc.txt" -Encoding ascii
 if ((Get-Content -Path "$caseRoot/ENC.TXT" -Encoding utf8) -ne 'y') { Fail 'Encoding parameter through proxies' }
+$null = New-Item -ItemType Directory -Force -Path "$caseRoot/Storage/DOSDrivers"
+"a;b`n1;2" | Set-Content -Path "$caseRoot/Storage/DOSDrivers/SMB0.info.txt"
+if ((Import-Csv "$caseRoot/storage/DosDrivers/SMB0.info.txt" -Delimiter ';').a -ne '1') { Fail 'Import-Csv ignoring case' }
+if (-not (Select-String -Path "$caseRoot/STORAGE/dosdrivers/smb0.INFO.txt" -Pattern '1;2' -Quiet)) { Fail 'Select-String ignoring case' }
 Remove-Item -Recurse -Force $caseRoot
 
 # every [System.IO.File]/[System.IO.Directory] method the scripts call exists in CaseFile/CaseDirectory
