@@ -162,6 +162,17 @@ namespace Emu68Imager.AvaloniaHost
             Dispatcher.UIThread.RunJobs();
         }
 
+        /// <summary>Runs the UI loop for a short time (window close, repaint), then returns.</summary>
+        public static void Pump(TimeSpan duration)
+        {
+            if (!_started) return;
+            using var cts = new CancellationTokenSource();
+            var timer = new DispatcherTimer { Interval = duration };
+            timer.Tick += (_, _) => { timer.Stop(); cts.Cancel(); };
+            timer.Start();
+            Dispatcher.UIThread.MainLoop(cts.Token);
+        }
+
         /// <summary>Runs the UI loop until <paramref name="task"/> completes, then returns its result.</summary>
         public static T Wait<T>(Task<T> task)
         {
@@ -252,6 +263,9 @@ namespace Emu68Imager.AvaloniaHost
                 LoopDepth++;
                 try { Dispatcher.UIThread.MainLoop(cts.Token); }
                 finally { LoopDepth--; }
+                // Let the platform actually take the closed window off the screen before the
+                // scripts carry on (e.g. the image creation that follows the main window).
+                Pump(TimeSpan.FromMilliseconds(200));
             }
             finally
             {

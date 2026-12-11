@@ -15,10 +15,16 @@ if [ -z "$SEVENZIP" ]; then
     exit 127
 fi
 
-"$SEVENZIP" "$@"
+# Windows matches names and wildcards ("*.z" finds "ZFile_1.Z") regardless of letter case;
+# -ssc- makes 7-Zip do the same here.
+cmd="$1"
+case "$cmd" in
+    x|e|l|t|a|u|d|h) shift; "$SEVENZIP" "$cmd" -ssc- "$@" ;;
+    *) "$SEVENZIP" "$@" ;;
+esac
 status=$?
 
-if [ "$1" = "x" ] || [ "$1" = "e" ]; then
+if [ "$cmd" = "x" ] || [ "$cmd" = "e" ]; then
     out=""
     for a in "$@"; do
         case "$a" in -o*) out="${a#-o}" ;; esac
