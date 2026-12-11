@@ -70,10 +70,18 @@ namespace Emu68Imager.AvaloniaHost
             catch (Exception e) { Log($"screenshot failed: {e.Message}"); }
         }
 
+        static bool _tooltipsWatched;
+
         /// <summary>Called by UiHost when a blocking window has been shown.</summary>
         internal static void Attach(Window window)
         {
             if (!Enabled) return;
+            if (!_tooltipsWatched)
+            {
+                _tooltipsWatched = true;
+                ToolTip.IsOpenProperty.Changed.AddClassHandler<Control>((c, e) =>
+                    Log($"  tooltip {(ToolTip.GetIsOpen(c) ? "OPEN" : "closed")} on {Describe(c)} (attached={c.IsAttachedToVisualTree()})"));
+            }
             var title = window.Title ?? string.Empty;
             Log($"window shown: '{title}'");
             window.AddHandler(InputElement.PointerPressedEvent, (object sender, PointerPressedEventArgs e) =>
@@ -141,6 +149,15 @@ namespace Emu68Imager.AvaloniaHost
                     }
                 }
                 else Log($"control '{name}' not found");
+                return;
+            }
+            if (step.StartsWith("xmove:"))
+            {
+                var parts = step[6..].Split(':');
+                var p = window.PointToScreen(new Avalonia.Point(double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)));
+                var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y}") { UseShellExecute = false };
+                System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
+                Log($"moved pointer to {p.X},{p.Y}");
                 return;
             }
             if (step.StartsWith("xclickat:"))
