@@ -162,12 +162,13 @@ class Converter:
             new[name] = value
 
         if tag in ("CheckBox", "RadioButton"):
-            # WPF draws the box and lets the caption overflow a tiny size (e.g. 15x15);
-            # Avalonia clips the box, so let such controls size themselves.
+            # A tiny WPF check box (e.g. 15x15) shows only its box: WPF clips the caption.
+            # Avalonia clips the box instead, so drop the size and the hidden caption.
             try:
                 if float(new.get("Width", "1000")) < 30:
                     new.pop("Width", None)
                     new.pop("Height", None)
+                    new.pop("Content", None)  # WPF clipped it away; a label sits next to it
             except ValueError:
                 pass
         if tag == "TextBox":
