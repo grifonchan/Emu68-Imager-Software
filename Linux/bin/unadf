@@ -1,13 +1,13 @@
 #!/bin/sh
 # Emu68 Imager (Linux): extract ADF files with ADFlib's unadf.
-# The Windows build passes -w (make file names Windows-safe); Linux keeps the Amiga names,
-# so -w is dropped. Uses a bundled build in Programs/Linux/unadf if present.
+# Prefers the build of mja65's ADFlib fork in Programs/Linux/unadf (what the Windows version
+# uses; included in Linux release archives). Older system builds do not know -w (Windows-safe
+# names), so it is dropped for them.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BUNDLED="$HERE/../../Programs/Linux/unadf/unadf"
-if [ -x "$BUNDLED" ]; then UNADF="$BUNDLED"
-elif command -v unadf >/dev/null 2>&1; then UNADF="unadf"
-else
-    echo "unadf not found. Install ADFlib, e.g. 'sudo apt install unadf' (or let emu68imager.sh build it)." >&2
+if [ -x "$BUNDLED" ]; then exec "$BUNDLED" "$@"; fi
+if ! command -v unadf >/dev/null 2>&1; then
+    echo "unadf not found. Install ADFlib, e.g. 'sudo apt install unadf'." >&2
     exit 127
 fi
 first=1
@@ -16,4 +16,4 @@ for a in "$@"; do
     [ "$a" = "-w" ] && continue
     set -- "$@" "$a"
 done
-exec "$UNADF" "$@"
+exec unadf "$@"

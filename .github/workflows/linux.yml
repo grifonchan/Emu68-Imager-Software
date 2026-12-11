@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   linux:
     runs-on: ubuntu-24.04
@@ -19,11 +22,14 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb 7zip unar lhasa libice6 libsm6 libfontconfig1 >/dev/null
+          sudo apt-get install -y -qq xvfb 7zip unar lhasa cmake libice6 libsm6 libfontconfig1 >/dev/null
           pwsh -NoProfile -c '$PSVersionTable.PSVersion.ToString()'
 
       - name: Build Avalonia UI helper
         run: bash Linux/build-avalonia.sh
+
+      - name: Build unadf (mja65 ADFlib fork)
+        run: bash Linux/build-unadf.sh
 
       - name: XAML up to date with WPF sources
         run: |
@@ -54,6 +60,16 @@ jobs:
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
 
+      - name: Publish screenshots to the ci-artifacts branch
+        if: always() && github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/shots" || exit 0
+          git init -q && git checkout -q -b ci-artifacts
+          echo "${GITHUB_SHA}" > COMMIT.txt
+          git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-artifacts
+
       - name: Package
         run: |
           VERSION=$(grep -m1 '^\.VERSION' Script/Main.ps1 | awk '{print $2}')
@@ -61,6 +77,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pkg/$NAME"
           git ls-files | grep -v '^\.github/' | tar -cf - -T - | tar -xf - -C "$RUNNER_TEMP/pkg/$NAME"
           cp -r Programs/Avalonia "$RUNNER_TEMP/pkg/$NAME/Programs/"
+          mkdir -p "$RUNNER_TEMP/pkg/$NAME/Programs/Linux"
+          cp -r Programs/Linux/unadf "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/"
           tar -C "$RUNNER_TEMP/pkg" -czf "$RUNNER_TEMP/$NAME.tar.gz" "$NAME"
           echo "PKG=$RUNNER_TEMP/$NAME.tar.gz" >> "$GITHUB_ENV"
 
