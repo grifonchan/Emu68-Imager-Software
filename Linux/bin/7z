@@ -1,5 +1,8 @@
 #!/bin/sh
 # Emu68 Imager (Linux): run the system 7-Zip (packages: 7zip, p7zip-full or p7zip).
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BUNDLED="$HERE/../../Programs/Linux/7zip/7zz"
+if [ -x "$BUNDLED" ]; then exec "$BUNDLED" "$@"; fi
 for c in 7z 7zz 7za; do
     if command -v "$c" >/dev/null 2>&1; then exec "$c" "$@"; fi
 done

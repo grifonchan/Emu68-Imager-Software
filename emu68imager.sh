@@ -20,20 +20,28 @@ if [[ "$(id -u)" == 0 && -z "${EMU68IMAGER_ALLOW_ROOT:-}" ]]; then
     exit 1
 fi
 
+# PowerShell: the one in the release archive, else the system one.
+PWSH=""
+if [[ -x Programs/Linux/pwsh/pwsh ]]; then PWSH="$ROOT/Programs/Linux/pwsh/pwsh"
+elif need pwsh; then PWSH="pwsh"; fi
+
 missing=()
-need pwsh  || missing+=("PowerShell 7 (pwsh) - https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux")
+[[ -n "$PWSH" ]] || missing+=("PowerShell 7 (pwsh) - https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux")
 need lsblk || missing+=("lsblk (util-linux)")
-need 7z || need 7zz || need 7za || missing+=("7-Zip (Debian/Ubuntu: 7zip, Fedora: p7zip p7zip-plugins, Arch: 7zip)")
-need unar  || need unlzx || missing+=("unar (for .lzx archives)")
+[[ -x Programs/Linux/7zip/7zz ]] || need 7z || need 7zz || need 7za || missing+=("7-Zip (Debian/Ubuntu: 7zip, Fedora: p7zip p7zip-plugins, Arch: 7zip)")
 need unadf || [[ -x Programs/Linux/unadf/unadf ]] || missing+=("unadf (Debian/Ubuntu: unadf, Arch: adflib)")
 need sudo  || [[ "$(id -u)" == 0 ]] || missing+=("sudo")
+if ! need unar && ! need unlzx; then
+    red "Note: 'unar' is not installed; packages distributed as .lzx archives cannot be extracted."
+    red "      Install it if the imager reports an LZX error (Debian/Ubuntu/Fedora/Arch: unar)."
+fi
 if ((${#missing[@]})); then
     red "Emu68 Imager needs these programs, which were not found:"
     for m in "${missing[@]}"; do red "  - $m"; done
     exit 1
 fi
 
-pwsh_version="$(pwsh -NoProfile -NoLogo -Command '$PSVersionTable.PSVersion.ToString()')"
+pwsh_version="$("$PWSH" -NoProfile -NoLogo -Command '$PSVersionTable.PSVersion.ToString()')"
 if [[ "$(printf '%s\n7.4\n' "$pwsh_version" | sort -V | head -n1)" != "7.4" ]]; then
     red "PowerShell $pwsh_version found; Emu68 Imager needs 7.4 or newer."
     exit 1
@@ -66,4 +74,4 @@ trap cleanup EXIT
 
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export POWERSHELL_TELEMETRY_OPTOUT=1
-pwsh -NoProfile -ExecutionPolicy Bypass -File "$ROOT/Script/Main.ps1" "$@"
+"$PWSH" -NoProfile -ExecutionPolicy Bypass -File "$ROOT/Script/Main.ps1" "$@"

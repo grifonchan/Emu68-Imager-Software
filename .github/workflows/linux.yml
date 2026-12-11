@@ -3,6 +3,7 @@ name: Linux build and test
 on:
   push:
     branches: [ linux-avalonia ]
+    tags: [ 'v*-linux*' ]
   pull_request:
   workflow_dispatch:
 
@@ -98,6 +99,15 @@ jobs:
           cp -r Programs/Avalonia "$RUNNER_TEMP/pkg/$NAME/Programs/"
           mkdir -p "$RUNNER_TEMP/pkg/$NAME/Programs/Linux"
           cp -r Programs/Linux/unadf "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/"
+          # PowerShell 7.4 (LTS, .NET 8) and 7-Zip bundled, so only the archive is needed
+          mkdir -p "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/pwsh" "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/7zip"
+          curl -sSL https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-linux-x64.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/pwsh"
+          chmod +x "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/pwsh/pwsh"
+          curl -sSL https://github.com/ip7z/7zip/releases/download/24.09/7z2409-linux-x64.tar.xz \
+            | tar -xJ -C "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/7zip" 7zz License.txt
+          "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/pwsh/pwsh" -NoProfile -c '$PSVersionTable.PSVersion.ToString()'
+          "$RUNNER_TEMP/pkg/$NAME/Programs/Linux/7zip/7zz" i | head -2
           tar -C "$RUNNER_TEMP/pkg" -czf "$RUNNER_TEMP/$NAME.tar.gz" "$NAME"
           echo "PKG=$RUNNER_TEMP/$NAME.tar.gz" >> "$GITHUB_ENV"
 
@@ -106,3 +116,13 @@ jobs:
         with:
           name: emu68imager-linux-x64
           path: ${{ env.PKG }}
+
+      - name: Publish GitHub release (tags v*-linux*)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "$PKG" \
+            --repo "${{ github.repository }}" \
+            --title "Emu68 Imager ${GITHUB_REF_NAME} (Linux)" \
+            --notes-file Linux/RELEASE_NOTES.md
