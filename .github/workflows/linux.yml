@@ -117,12 +117,19 @@ jobs:
           name: emu68imager-linux-x64
           path: ${{ env.PKG }}
 
-      - name: Publish GitHub release (tags v*-linux*)
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish GitHub release (new version in Linux/RELEASE_VERSION)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/linux-avalonia'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" "$PKG" \
+          TAG="$(tr -d '[:space:]' < Linux/RELEASE_VERSION)"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump Linux/RELEASE_VERSION to publish a new one."
+            exit 0
+          fi
+          gh release create "$TAG" "$PKG" \
             --repo "${{ github.repository }}" \
-            --title "Emu68 Imager ${GITHUB_REF_NAME} (Linux)" \
-            --notes-file Linux/RELEASE_NOTES.md
+            --target "${GITHUB_SHA}" \
+            --title "Emu68 Imager $TAG (Linux)" \
+            --notes-file Linux/RELEASE_NOTES.md \
+            --prerelease
