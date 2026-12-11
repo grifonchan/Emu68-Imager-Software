@@ -16,6 +16,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia;
 using Avalonia.VisualTree;
+using Avalonia.LogicalTree;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -27,6 +28,7 @@ namespace Emu68Imager.AvaloniaHost
         static int _counter;
         static Dictionary<string, Queue<string>> _steps;
         static string _stepsSource;
+        static readonly HashSet<ToggleButton> _watched = new();
 
         public static bool Enabled => !string.IsNullOrEmpty(Dir);
 
@@ -115,8 +117,22 @@ namespace Emu68Imager.AvaloniaHost
                     Log($"xclick {name} at {p.X},{p.Y} (visible={c.IsEffectivelyVisible}, enabled={c.IsEffectivelyEnabled}, hit={c.IsHitTestVisible})");
                     var hit = window.InputHitTest(c.TranslatePoint(local, window) ?? default);
                     Log($"  element under the pointer: {Describe(hit)}");
+                    var popups = window.GetLogicalDescendants().OfType<Avalonia.Controls.Primitives.Popup>().Where(x => x.IsOpen).Select(x => x.Parent?.GetType().Name + "#" + (x.Parent as StyledElement)?.Name).ToList();
+                    Log($"  open popups: {(popups.Count == 0 ? "none" : string.Join(", ", popups))}; focused: {Describe(TopLevel.GetTopLevel(window)?.FocusManager?.GetFocusedElement())}");
+                    if (c is ToggleButton tb && !_watched.Contains(tb))
+                    {
+                        _watched.Add(tb);
+                        tb.IsCheckedChanged += (_, _) => Log($"  {name} IsCheckedChanged -> {tb.IsChecked}\n{Environment.StackTrace.Split('\n').Take(25).Aggregate((a, b) => a + "\n" + b)}");
+                    }
+                    void Pressed(object sender, PointerPressedEventArgs e) => Log($"  pressed: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
+                    void Released(object sender, PointerReleasedEventArgs e) => Log($"  released: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
+                    window.AddHandler(InputElement.PointerPressedEvent, Pressed, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
+                    window.AddHandler(InputElement.PointerReleasedEvent, Released, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
                     var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y} click 1") { UseShellExecute = false };
                     System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
+                    UiHost.DoEvents();
+                    window.RemoveHandler(InputElement.PointerPressedEvent, (EventHandler<PointerPressedEventArgs>)Pressed);
+                    window.RemoveHandler(InputElement.PointerReleasedEvent, (EventHandler<PointerReleasedEventArgs>)Released);
                 }
                 else Log($"control '{name}' not found");
                 return;
