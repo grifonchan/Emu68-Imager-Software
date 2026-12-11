@@ -144,10 +144,10 @@ try {
     $col2 = [Avalonia.Controls.DataGridTextColumn]::new(); $col2.Header = 'Name'; $col2.Binding = [Avalonia.Data.Binding]::new('[PackageName]'); $dg.Columns.Add($col2)
     $gw.Content = $dg
     $dg.ItemsSource = $pkg.DefaultView
-    $env:EMU68IMAGER_AUTOTEST_STEPS = 'GridClickTest=wait,xclickat:30:48,wait,shot,close'
+    $env:EMU68IMAGER_AUTOTEST_STEPS = 'GridClickTest=wait,xclickat:30:29,wait,shot,xclickat:30:51,wait,shot,close'
     $null = $gw.ShowDialog()
     Remove-Item Env:EMU68IMAGER_AUTOTEST_STEPS
-    if ($pkg.Rows[0].PackageNameUserSelected -ne $true) { Fail "DataGrid check box not ticked by one click (value: $($pkg.Rows[0].PackageNameUserSelected))" }
+    if ($pkg.Rows[0].PackageNameUserSelected -ne $true -or $pkg.Rows[1].PackageNameUserSelected -ne $false) { Fail "DataGrid check boxes not toggled by one click each (values: $($pkg.Rows[0].PackageNameUserSelected), $($pkg.Rows[1].PackageNameUserSelected))" }
     else { Pass 'DataGrid check box ticks with one click' }
 
     # many candidate files: parent folder below the limit, sub folders above it

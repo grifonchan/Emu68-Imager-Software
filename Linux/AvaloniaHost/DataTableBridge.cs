@@ -170,16 +170,19 @@ namespace Emu68Imager.AvaloniaHost
             {
                 if (e.Column is not DataGridCheckBoxColumn column || column.IsReadOnly || grid.IsReadOnly) return;
                 if (!e.PointerPressedEventArgs.GetCurrentPoint(grid).Properties.IsLeftButtonPressed) return;
-                grid.SelectedItem = e.Row.DataContext;
+                if (e.Row.DataContext is not RowItem item || column.Binding is not Binding binding) return;
+                var path = binding.Path?.Trim() ?? string.Empty;
+                if (!(path.StartsWith("[") && path.EndsWith("]"))) return;
+                var name = path[1..^1];
+
+                grid.SelectedItem = item;
                 grid.CurrentColumn = column;
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    if (grid.BeginEdit() && column.GetCellContent(e.Row) is CheckBox box)
-                    {
-                        box.IsChecked = !(box.IsChecked ?? false);
-                        grid.CommitEdit(DataGridEditingUnit.Row, true);
-                    }
-                });
+                // raises PreparingCellForEdit, which the scripts listen to
+                grid.BeginEdit();
+                var current = item[name] is bool b && b;
+                item[name] = !current;
+                grid.CommitEdit(DataGridEditingUnit.Row, true);
+                e.PointerPressedEventArgs.Handled = true;
             };
         }
     }
