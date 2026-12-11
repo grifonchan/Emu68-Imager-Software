@@ -87,6 +87,10 @@ try {
     $tb.Text = '8.000'; $tb.SelectionLength = $tb.Text.Length; $tb.SelectionStart = 0
     if ($tb.SelectionLength -ne 5) { Fail "SelectionLength ($($tb.SelectionStart)..$($tb.SelectionEnd))" }
     $null = $tb.ActualHeight
+    $mw = Get-XAML -WPFPrefix 'TRES_' -XMLFile '.\Assets\WPF\Main_Window.xaml'
+    if ($null -eq $mw.Resources.DefaultMBRBrush) { Fail 'window resources not readable from scripts' }
+    $r = [Avalonia.Controls.Shapes.Rectangle]::new(); $r.Fill = $mw.Resources.DefaultMBRBrush
+    if ($r.Fill -isnot [Avalonia.Media.VisualBrush]) { Fail "hatched brush not assigned ($($r.Fill))" }
     $cb = [Avalonia.Controls.ComboBox]::new(); $cb.IsReadOnly = 1; if ($cb.IsHitTestVisible) { Fail 'ComboBox.IsReadOnly' }
     $chk = [Avalonia.Controls.CheckBox]::new()
     $Script:CheckedHits = 0

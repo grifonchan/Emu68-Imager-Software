@@ -141,6 +141,17 @@ function Register-AvaloniaWpfShims {
         $null = $this.SetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty, $v)
     }
 
+    # --- Resources: the scripts read brushes as $window.Resources.Name. PowerShell cannot do that
+    #     on Avalonia's dictionary (generic only), so hand them a hashtable with the same entries.
+    $ResourcesProperty = [Avalonia.StyledElement].GetProperty('Resources')
+    Set-Variable -Scope Script -Name LinuxResourcesProperty -Value $ResourcesProperty
+    & $Add 'Avalonia.StyledElement' ScriptProperty 'Resources' {
+        $dict = $Script:LinuxResourcesProperty.GetValue($this)
+        $table = @{}
+        if ($dict) { foreach ($key in $dict.Keys) { $table["$key"] = $dict[$key] } }
+        , $table
+    }
+
     # --- TextBox.SelectionLength (Avalonia has SelectionStart/SelectionEnd)
     & $Add 'Avalonia.Controls.TextBox' ScriptProperty 'SelectionLength' {
         [Math]::Abs($this.SelectionEnd - $this.SelectionStart)
