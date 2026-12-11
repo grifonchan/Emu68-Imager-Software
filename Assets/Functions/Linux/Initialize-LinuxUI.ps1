@@ -245,14 +245,14 @@ function Get-AvaloniaXamlPath {
     $p = $p -replace '(^|/)Assets/WPF/', '$1Assets/Avalonia/'
     $p = [System.IO.Path]::ChangeExtension($p, '.axaml')
     $full = [System.IO.Path]::GetFullPath($p, (Get-Location).Path)
-    if (Test-Path -LiteralPath $full) { return $full }
+    if ([System.IO.File]::Exists($full)) { return $full }
 
     # Windows file names ignore letter case and the scripts rely on it
     # (e.g. "Window_SetImageSize.xaml" for the file "WIndow_SetImageSize.xaml").
     $dir = Split-Path -Parent $full
     $name = Split-Path -Leaf $full
-    if (Test-Path -LiteralPath $dir) {
-        $match = Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Name -ieq $name } | Select-Object -First 1
+    if ([System.IO.Directory]::Exists($dir)) {
+        $match = [System.IO.DirectoryInfo]::new($dir).GetFiles() | Where-Object { $_.Name -ieq $name } | Select-Object -First 1
         if ($match) { return $match.FullName }
     }
     return $full

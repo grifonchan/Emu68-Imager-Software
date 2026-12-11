@@ -69,7 +69,7 @@ $xamlRefs = Get-ChildItem ./Assets, ./Script -Recurse -Include *.ps1 | Select-St
     ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 foreach ($ref in $xamlRefs) {
     $resolved = Get-AvaloniaXamlPath -WpfPath $ref
-    if (-not (Test-Path -LiteralPath $resolved)) { Fail "layout used by the scripts not found: $ref" }
+    if (-not [System.IO.File]::Exists($resolved)) { Fail "layout used by the scripts not found (exact name): $ref" }
 }
 Pass "$(@($xamlRefs).Count) layouts referenced by the scripts resolve"
 
