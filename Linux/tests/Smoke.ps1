@@ -105,6 +105,8 @@ catch { Fail "shims: $($_.Exception.GetBaseException().Message) at $($_.Invocati
 $env:EMU68IMAGER_AUTOTEST_DIR = Join-Path $OutDir 'dialogs'
 try {
     $Script:Settings.Version = [version]'2.2.13.2'
+    $Script:GUIActions.ScriptPath = $Root
+    Write-Emu68ImagerLog -start
     $null = Get-InputFiles
     Pass 'input spreadsheet read'
 
