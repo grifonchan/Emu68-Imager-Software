@@ -41,11 +41,19 @@ function Register-AvaloniaWpfShims {
     }
 
     # --- Visibility: WPF Visible / Hidden / Collapsed -> Avalonia IsVisible
+    #     Hidden keeps the element's place in the layout (class "wpfhidden", see Styles.axaml).
     & $Add 'Avalonia.Visual' ScriptProperty 'Visibility' {
-        if ($this.IsVisible) { 'Visible' } else { 'Hidden' }
+        if (-not $this.IsVisible) { 'Collapsed' }
+        elseif ($this -is [Avalonia.StyledElement] -and $this.Classes.Contains('wpfhidden')) { 'Hidden' }
+        else { 'Visible' }
     } {
         param($v)
-        $this.IsVisible = ("$v" -eq 'Visible')
+        $state = "$v"
+        if ($this -is [Avalonia.StyledElement]) {
+            if ($state -eq 'Hidden') { if (-not $this.Classes.Contains('wpfhidden')) { $this.Classes.Add('wpfhidden') } }
+            else { $null = $this.Classes.Remove('wpfhidden') }
+        }
+        $this.IsVisible = ($state -ne 'Collapsed') -and ($state -ne 'None')
     }
 
     # --- Brushes given as strings ("Red", "#FF6688BB")

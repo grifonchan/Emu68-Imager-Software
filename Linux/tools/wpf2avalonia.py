@@ -120,8 +120,11 @@ class Converter:
                 value = value[:1].upper() + value[1:]
 
             if name == "Visibility":
-                if value.strip().lower() in ("hidden", "collapsed"):
+                v = value.strip().lower()
+                if v == "collapsed" or tag.startswith("DataGrid"):
                     new["IsVisible"] = "False"
+                elif v == "hidden":
+                    new["Classes"] = (new.get("Classes", "") + " wpfhidden").strip()
                 continue
             if name == "ResizeMode":
                 if value in ("NoResize", "CanMinimize"):
@@ -200,7 +203,7 @@ class Converter:
 
         new = ET.Element(f"{{{AV_NS}}}{new_tag}", self.convert_attrs(el, tag))
         if tag == "GroupBox":
-            new.set("Classes", "groupbox")
+            new.set("Classes", (new.get("Classes", "") + " groupbox").strip())
         new.text = el.text
         new.tail = el.tail
 

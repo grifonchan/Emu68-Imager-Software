@@ -67,7 +67,8 @@ foreach ($wpf in Get-ChildItem -Path './Assets/WPF' -Filter '*.xaml' -Recurse) {
 # ---- shims
 try {
     $tb = [Avalonia.Controls.TextBox]::new()
-    $tb.Visibility = 'Hidden';  if ($tb.IsVisible) { Fail 'Visibility Hidden' }
+    $tb.Visibility = 'Hidden';  if ($tb.Visibility -ne 'Hidden' -or -not $tb.Classes.Contains('wpfhidden')) { Fail 'Visibility Hidden' }
+    $tb.Visibility = 'Collapsed'; if ($tb.IsVisible) { Fail 'Visibility Collapsed' }
     $tb.Visibility = 'Visible'; if (-not $tb.IsVisible -or $tb.Visibility -ne 'Visible') { Fail 'Visibility Visible' }
     $tb.Background = '#FF6688BB'; if ($tb.Background.Color.ToString() -notmatch '6688bb') { Fail "Background string -> $($tb.Background)" }
     $tb.Foreground = 'Red'

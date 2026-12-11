@@ -39,13 +39,13 @@
                 <TextBox x:Name="C_Parameter_Input" HorizontalAlignment="Left" Margin="130,0,0,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="50" Height="20" />
             </Grid>
         </HeaderedContentControl>
-        <HeaderedContentControl x:Name="Aspect_Groupbox" IsVisible="False" Header="Aspect Ratio" Margin="10,235,0,0" Height="40" Width="190" HorizontalAlignment="Left" VerticalAlignment="Top" Classes="groupbox">
+        <HeaderedContentControl x:Name="Aspect_Groupbox" Classes="wpfhidden groupbox" Header="Aspect Ratio" Margin="10,235,0,0" Height="40" Width="190" HorizontalAlignment="Left" VerticalAlignment="Top">
             <Grid>
                 <Slider x:Name="Phase_slider" HorizontalAlignment="Left" Margin="10,0,0,0" VerticalAlignment="Top" Width="120" Maximum="1000" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" />
                 <TextBox x:Name="Phase_Input" HorizontalAlignment="Left" Margin="130,0,0,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="50" Height="20" />
             </Grid>
         </HeaderedContentControl>
-        <HeaderedContentControl x:Name="Unicam_PositionandSize_Groupbox" IsVisible="False" Header="Position &amp; Size" Margin="10,280,0,0" Height="159" Width="190" HorizontalAlignment="Left" VerticalAlignment="Top" Classes="groupbox">
+        <HeaderedContentControl x:Name="Unicam_PositionandSize_Groupbox" Classes="wpfhidden groupbox" Header="Position &amp; Size" Margin="10,280,0,0" Height="159" Width="190" HorizontalAlignment="Left" VerticalAlignment="Top">
             <Grid>
                 <HeaderedContentControl x:Name="Unicam_Size_Groupbox" Header="Size" Margin="10,0,0,0" Height="60" Width="130" HorizontalAlignment="Left" VerticalAlignment="Top" Classes="groupbox">
                     <Grid>

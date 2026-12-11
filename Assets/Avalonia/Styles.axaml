@@ -59,7 +59,7 @@
   </Style>
 
   <!-- Fluent check boxes / radio buttons assume 32px rows; the layouts use ~20px. -->
-  <Style Selector="CheckBox /template/ Grid#RootGrid > Grid, RadioButton /template/ Grid#RootGrid > Grid">
+  <Style Selector="CheckBox /template/ Grid[Height=32], RadioButton /template/ Grid[Height=32]">
     <Setter Property="Height" Value="NaN" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
@@ -98,6 +98,12 @@
 
   <Style Selector="Slider">
     <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <!-- WPF Visibility="Hidden": invisible but still taking its place in the layout -->
+  <Style Selector=".wpfhidden">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
 
   <!-- GroupBox replacement: HeaderedContentControl Classes="groupbox" -->
