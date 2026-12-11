@@ -19,7 +19,7 @@ namespace Emu68Imager.AvaloniaHost
 {
     public static class AutoTest
     {
-        static readonly string Dir = Environment.GetEnvironmentVariable("EMU68IMAGER_AUTOTEST_DIR");
+        static string Dir => Environment.GetEnvironmentVariable("EMU68IMAGER_AUTOTEST_DIR");
         static int _counter;
         static Dictionary<string, Queue<string>> _steps;
 

@@ -43,16 +43,18 @@ namespace Emu68Imager.AvaloniaHost
                 View.BeginEdit();
                 View[column] = toStore;
                 View.EndEdit();
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+                Refresh();
             }
         }
 
-        public object this[int index]
-        {
-            get { var v = View[index]; return v == DBNull.Value ? null : v; }
-        }
+        /// <summary>Row values by position; used for generated columns ("Cells[2]"), whose names may contain spaces.</summary>
+        public object[] Cells => Array.ConvertAll(Row.ItemArray, v => v == DBNull.Value ? null : v);
 
-        public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+        public void Refresh()
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Cells)));
+        }
 
         public override bool TryGetMember(GetMemberBinder binder, out object result)
         {
@@ -131,23 +133,17 @@ namespace Emu68Imager.AvaloniaHost
                 foreach (DataColumn c in view.Table.Columns)
                 {
                     if (c.ColumnMapping == MappingType.Hidden) continue;
-                    DataGridColumn column;
-                    if (c.DataType == typeof(bool))
-                    {
-                        column = new DataGridCheckBoxColumn
-                        {
-                            Binding = new Binding($"[{c.ColumnName}]") { Mode = c.ReadOnly ? BindingMode.OneWay : BindingMode.TwoWay }
-                        };
-                    }
-                    else
-                    {
-                        column = new DataGridTextColumn
-                        {
-                            Binding = new Binding($"[{c.ColumnName}]") { Mode = c.ReadOnly ? BindingMode.OneWay : BindingMode.TwoWay }
-                        };
-                    }
+                    // A plain name binds two-way through the indexer; names with spaces or
+                    // punctuation ("ADF Name") cannot go in a binding path, so bind by position.
+                    var simple = System.Text.RegularExpressions.Regex.IsMatch(c.ColumnName, "^[A-Za-z_][A-Za-z0-9_]*$");
+                    var binding = simple
+                        ? new Binding($"[{c.ColumnName}]") { Mode = c.ReadOnly || grid.IsReadOnly ? BindingMode.OneWay : BindingMode.TwoWay }
+                        : new Binding($"Cells[{c.Ordinal}]") { Mode = BindingMode.OneWay };
+                    DataGridColumn column = c.DataType == typeof(bool)
+                        ? new DataGridCheckBoxColumn { Binding = binding }
+                        : new DataGridTextColumn { Binding = binding };
                     column.Header = c.ColumnName;
-                    column.IsReadOnly = c.ReadOnly;
+                    column.IsReadOnly = c.ReadOnly || !simple;
                     grid.Columns.Add(column);
                 }
             }

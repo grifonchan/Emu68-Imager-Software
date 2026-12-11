@@ -130,6 +130,17 @@ function Register-AvaloniaWpfShims {
         $this.IsHitTestVisible = -not [bool]$v
     }
 
+    # --- ComboBox.SelectedItem: WPF ignores a value that is not in the list (the scripts rely
+    #     on that, e.g. setting the internal name of an entry after its display name);
+    #     Avalonia would clear the selection instead.
+    & $Add 'Avalonia.Controls.ComboBox' ScriptProperty 'SelectedItem' {
+        $this.GetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty)
+    } {
+        param($v)
+        if ($null -ne $v -and -not $this.Items.Contains($v)) { return }
+        $null = $this.SetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty, $v)
+    }
+
     # --- TextBlock.Inlines may be null in Avalonia
     & $Add 'Avalonia.Controls.TextBlock' ScriptProperty 'Inlines' {
         $current = $this.GetValue([Avalonia.Controls.TextBlock]::InlinesProperty)

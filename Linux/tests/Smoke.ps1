@@ -101,6 +101,39 @@ try {
 }
 catch { Fail "shims: $($_.Exception.GetBaseException().Message) at $($_.InvocationInfo.PositionMessage)" }
 
+# ---- real data in report windows and pickers (dialogs close themselves: autotest driver)
+$env:EMU68IMAGER_AUTOTEST_DIR = Join-Path $OutDir 'dialogs'
+try {
+    $Script:Settings.Version = [version]'2.2.13.2'
+    $null = Get-InputFiles
+    Pass 'input spreadsheet read'
+
+    $rows = @(
+        [PSCustomObject]@{ Type = 'Main Kickstart ROM'; Status = 'Found'; Kickstart = 'Kickstart 3.1 (40.068) A1200'; Path = '/home/user/roms/kick40068.A1200' },
+        [PSCustomObject]@{ Type = 'WHDLoad ROM'; Status = 'Found'; Kickstart = 'Kickstart 1.3 (34.5) A500'; Path = '/home/user/roms/kick34005.A500' }
+    )
+    Get-GUIADFKickstartReport -Title 'Kickstarts to be used' -Text 'The following Kickstarts will be used:' -DatatoPopulate $rows -WindowWidth 700 -WindowHeight 300 -DataGridWidth 570 -DataGridHeight 180 -GridLinesVisibility 'None' -FieldsSorted ('Type','Status','Kickstart','Path')
+    $adfRows = @([PSCustomObject]@{ Status = 'Found'; 'ADF Name' = 'Workbench 3.1 Install'; Path = '/home/user/adf/install.adf' })
+    Get-GUIADFKickstartReport -Title 'ADFs to be used' -Text 'The following ADFs will be used:' -DatatoPopulate $adfRows -WindowWidth 800 -WindowHeight 350 -DataGridWidth 670 -DataGridHeight 200 -GridLinesVisibility 'None' -FieldsSorted ('Status','ADF Name','Path')
+    Pass 'report windows shown'
+
+    # many candidate files: parent folder below the limit, sub folders above it
+    $romDir = Join-Path ([System.IO.Path]::GetTempPath()) 'emu68-many-roms'
+    $null = New-Item -ItemType Directory -Force -Path $romDir
+    $blob = [byte[]]::new(262144)
+    1..5 | ForEach-Object { [System.IO.File]::WriteAllBytes((Join-Path $romDir "rom$_.rom"), $blob) }
+    1..30 | ForEach-Object {
+        $d = Join-Path $romDir "sub$_"; $null = New-Item -ItemType Directory -Force -Path $d
+        1..20 | ForEach-Object { [System.IO.File]::WriteAllBytes((Join-Path $d "f$_.rom"), $blob) }
+    }
+    $Script:GUIActions.KickstartVersiontoUse = '3.1'
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $found = Compare-KickstartHashes -PathtoKickstartFiles $romDir -MaximumFilestoCheck 500
+    Pass "Kickstart scan over 605 files returned in $([int]$sw.Elapsed.TotalSeconds)s ($(@($found).Count) results)"
+}
+catch { Fail "dialogs: $($_.Exception.GetBaseException().Message) at $($_.InvocationInfo.PositionMessage)" }
+finally { Remove-Item Env:EMU68IMAGER_AUTOTEST_DIR }
+
 Write-Host ""
 if ($Failures.Count) {
     Write-Host "$($Failures.Count) failure(s)" -ForegroundColor Red
