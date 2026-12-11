@@ -78,6 +78,20 @@ namespace Emu68Imager.AvaloniaHost
             };
         }
 
+        // ------------------------------------------------------------- combobox
+
+        /// <summary>
+        /// WPF raises SelectionChanged once the new selection is committed, and the scripts
+        /// change the same list inside their handlers (Items.Clear(), new SelectedItem).
+        /// Avalonia raises it while the selection is still being updated, where that throws,
+        /// so the handler runs right after the change completes instead.
+        /// </summary>
+        public static void AddSelectionChangedDeferred(SelectingItemsControl control, EventHandler<SelectionChangedEventArgs> handler)
+        {
+            control.SelectionChanged += (s, e) =>
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => handler(s, e), Avalonia.Threading.DispatcherPriority.Send);
+        }
+
         // ------------------------------------------------------------- datagrid
 
         public static void AddSelectedCellsChanged(DataGrid grid, EventHandler<SelectionChangedEventArgs> handler)

@@ -184,6 +184,9 @@ function Register-AvaloniaWpfShims {
     & $Add 'Avalonia.Controls.Button' ScriptMethod 'add_RequestNavigate' {
         param($h) [Emu68Imager.AvaloniaHost.EventShims]::AddRequestNavigate($this, $h)
     }
+    & $Add 'Avalonia.Controls.ComboBox' ScriptMethod 'add_SelectionChanged' {
+        param($h) [Emu68Imager.AvaloniaHost.EventShims]::AddSelectionChangedDeferred($this, $h)
+    }
     & $Add 'Avalonia.Controls.DataGrid' ScriptMethod 'add_SelectedCellsChanged' {
         param($h) [Emu68Imager.AvaloniaHost.EventShims]::AddSelectedCellsChanged($this, $h)
     }
