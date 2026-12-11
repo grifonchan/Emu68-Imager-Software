@@ -349,6 +349,89 @@ if ($IsLinux) {
         }
     }
 
+    # ------------------------------------------- file names: letter case (Linux)
+
+    # Paths inside the imager's folder are matched regardless of letter case, as on Windows
+    # and AmigaOS (see Linux/AvaloniaHost/PathCase.cs). Used by the file functions below.
+    function Resolve-LinuxPathCase {
+        param ([string]$Path)
+        if (-not $Path) { return $Path }
+        if (-not ('Emu68Imager.AvaloniaHost.PathCase' -as [type])) { return $Path }
+        if (-not [Emu68Imager.AvaloniaHost.PathCase]::Root) {
+            [Emu68Imager.AvaloniaHost.PathCase]::Root = (Get-Location).Path
+        }
+        $full = if ([System.IO.Path]::IsPathRooted($Path)) { $Path } else { [System.IO.Path]::GetFullPath($Path, (Get-Location).ProviderPath) }
+        $resolved = [Emu68Imager.AvaloniaHost.PathCase]::Resolve($full)
+        # keep the caller's spelling when nothing had to change
+        if ($resolved -ceq $full) { return $Path }
+        return $resolved
+    }
+
+    ${function:Copy-FileEmu68ImagerWindows} = ${function:Copy-FileEmu68Imager}
+
+    function Copy-FileEmu68Imager {
+        param ($SourcePath, $DestinationPath, $OriginalLinetoProcess)
+        $SourcePath = Resolve-LinuxPathCase -Path "$SourcePath"
+        $DestinationPath = Resolve-LinuxPathCase -Path "$DestinationPath"
+        $parent = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($DestinationPath))
+        if ($parent -and -not [System.IO.Directory]::Exists($parent)) { $null = [System.IO.Directory]::CreateDirectory($parent) }
+        Copy-FileEmu68ImagerWindows -SourcePath $SourcePath -DestinationPath $DestinationPath -OriginalLinetoProcess $OriginalLinetoProcess
+    }
+
+    function Update-LinuxHstScript {
+        # Before HST Imager / HST Amiga run on Linux:
+        #  * folders and files of the Amiga drives being prepared that differ only in letter case
+        #    are merged (AmigaOS sees them as one), and
+        #  * local paths in the commands are matched to the files on disk regardless of case.
+        param ([string]$ScriptPath)
+
+        $interim = Resolve-LinuxPathCase -Path ([System.IO.Path]::GetFullPath($Script:Settings.InterimAmigaDrives))
+        if ([System.IO.Directory]::Exists($interim) -and ('Emu68Imager.AvaloniaHost.PathCase' -as [type])) {
+            $merged = [Emu68Imager.AvaloniaHost.PathCase]::MergeCaseDuplicates($interim)
+            if ($merged) { Write-InformationMessage -Message "Merged $merged file(s)/folder(s) whose names differed only in letter case" }
+        }
+
+        $lines = [System.IO.File]::ReadAllLines($ScriptPath)
+        $root = (Get-Location).Path
+        $out = foreach ($line in $lines) {
+            # quoted paths, then unquoted tokens starting with / or ./
+            $line = [regex]::Replace($line, '"([^"]+)"', {
+                param($m)
+                $v = $m.Groups[1].Value
+                if ($v.StartsWith('/') -or $v.StartsWith('./')) { '"' + (Resolve-LinuxPathCase -Path $v) + '"' } else { $m.Value }
+            })
+            [regex]::Replace($line, '(?<=^|\s)(\.?/[^\s"]+)', {
+                param($m)
+                Resolve-LinuxPathCase -Path $m.Groups[1].Value
+            })
+        }
+        [System.IO.File]::WriteAllLines($ScriptPath, [string[]]$out)
+    }
+
+    # File cmdlets: path parameters are matched to existing files and folders regardless of
+    # letter case before the real cmdlet runs. The proxies are generated from the cmdlets'
+    # own definitions, so every parameter keeps working.
+    function Update-LinuxCasePathParameters {
+        param ($Bound)
+        foreach ($name in 'Path', 'LiteralPath', 'Destination', 'FilePath') {
+            if ($Bound.ContainsKey($name) -and $null -ne $Bound[$name]) {
+                $value = $Bound[$name]
+                if ($value -is [string]) { $Bound[$name] = Resolve-LinuxPathCase -Path $value }
+                elseif ($value -is [array]) { $Bound[$name] = [string[]]@($value | ForEach-Object { if ($_ -is [string]) { Resolve-LinuxPathCase -Path $_ } else { $_ } }) }
+            }
+        }
+    }
+
+    foreach ($cmdName in 'Test-Path', 'New-Item', 'Get-ChildItem', 'Get-Item', 'Get-Content', 'Set-Content', 'Add-Content',
+                         'Out-File', 'Remove-Item', 'Copy-Item', 'Move-Item', 'Rename-Item', 'Get-FileHash', 'Resolve-Path',
+                         'Push-Location', 'Set-Location', 'Expand-Archive', 'Get-ItemProperty') {
+        $cmd = Get-Command -Name $cmdName -CommandType Cmdlet -ErrorAction SilentlyContinue
+        if (-not $cmd) { continue }
+        $proxy = [System.Management.Automation.ProxyCommand]::Create([System.Management.Automation.CommandMetadata]::new($cmd))
+        $proxy = $proxy -replace '(?m)^begin\s*\r?\n\{', "begin`n{`n    Update-LinuxCasePathParameters -Bound `$PSBoundParameters"
+        Set-Item -Path "function:$cmdName" -Value ([scriptblock]::Create($proxy))
+    }
+
     # ------------------------------------------------------- browser links
 
     function Start-Process {

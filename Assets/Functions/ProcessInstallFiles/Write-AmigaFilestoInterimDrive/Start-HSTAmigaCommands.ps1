@@ -28,6 +28,7 @@ function Start-HSTAmigaCommands {
     }     
         
     $HSTScript | Out-File -FilePath $HSTAmigaCommandScriptPath -Force
+    if ($IsLinux) { Update-LinuxHstScript -ScriptPath $HSTAmigaCommandScriptPath }
     
     Write-InformationMessage -Message "Running HST Amiga"
     

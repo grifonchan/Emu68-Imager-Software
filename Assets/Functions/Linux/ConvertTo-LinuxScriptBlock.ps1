@@ -107,7 +107,27 @@ function ConvertTo-LinuxScriptText {
     # Every edit is one character for one character, so offsets never shift.
     $chars = $text.ToCharArray()
     foreach ($o in (Get-LinuxPathOffsets -ScriptAst $ast)) { $chars[$o] = '/' }
-    return [string]::new($chars)
+    $text = [string]::new($chars)
+
+    # File names ignore letter case on Windows and AmigaOS: [System.IO.File]::X(...) and
+    # [System.IO.Directory]::X(...) go through versions that match files regardless of case
+    # (Linux/AvaloniaHost/CaseIO.cs). Applied from the end so earlier offsets stay valid.
+    $replacements = @{
+        'System.IO.File'      = '[Emu68Imager.AvaloniaHost.CaseFile]'
+        'System.IO.Directory' = '[Emu68Imager.AvaloniaHost.CaseDirectory]'
+    }
+    $types = $ast.FindAll({
+        param($a)
+        $a -is [System.Management.Automation.Language.TypeExpressionAst] -and
+        $a.Parent -is [System.Management.Automation.Language.InvokeMemberExpressionAst] -and
+        $a.Parent.Static -and $a.Parent.Expression -eq $a -and
+        $replacements.ContainsKey(($a.TypeName.FullName -replace '^System\.IO\.', 'System.IO.')) -and
+        $a.TypeName.FullName -match '^System\.IO\.(File|Directory)$'
+    }, $true) | Sort-Object { $_.Extent.StartOffset } -Descending
+    foreach ($t in $types) {
+        $text = $text.Remove($t.Extent.StartOffset, $t.Extent.Text.Length).Insert($t.Extent.StartOffset, $replacements[$t.TypeName.FullName])
+    }
+    return $text
 }
 
 function ConvertTo-LinuxScriptBlock {

@@ -44,6 +44,7 @@ function Start-HSTCommands {
     }     
         
     $HSTScript.Command | Out-File -FilePath $HSTCommandScriptPath -Force
+    if ($IsLinux) { Update-LinuxHstScript -ScriptPath $HSTCommandScriptPath }
     
     Write-InformationMessage -Message "Running HST Imager for the following arguments: [$Arguments]"
     

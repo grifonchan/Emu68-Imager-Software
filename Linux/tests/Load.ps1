@@ -57,7 +57,7 @@ if ((Confirm-RunParallelFiles) -ne 'No') { Fail 'Confirm-RunParallelFiles overri
 $null = Get-RemovableMedia
 $expected = 'Join-PathMulti','Test-Administrator','Confirm-Scaling','Set-WindowState','Confirm-RunParallelFiles',
     'Get-InputFiles','Get-StartupFiles','Get-RemovableMedia','Get-MouseCoordinatesRelativetoWindow','Show-DecisionBox',
-    'Get-FolderPath','Get-SettingsSavePath','Get-SettingsLoadPath','Set-ImageLocation','Start-Process','Test-Connection'
+    'Get-FolderPath','Get-SettingsSavePath','Get-SettingsLoadPath','Set-ImageLocation','Start-Process','Test-Connection','Copy-FileEmu68Imager'
 # every function the overrides file defines must be the active one
 $overrideText = Get-Content -Raw ./Assets/Functions/Linux/LinuxOverrides.ps1
 foreach ($name in $expected) {
@@ -68,6 +68,34 @@ foreach ($name in $expected) {
     }
 }
 if ((Get-Command Test-Connection).CommandType -ne 'Function') { Fail 'Test-Connection still the cmdlet (needs ping)' }
+foreach ($c in 'Test-Path','New-Item','Get-ChildItem','Copy-Item','Remove-Item','Get-Content','Out-File','Get-FileHash') {
+    if ((Get-Command $c).CommandType -ne 'Function') { Fail "$c has no letter-case proxy" }
+}
+
+# letter case: files are found whatever the case, no duplicate folders are created
+Add-Type -Path ./Linux/AvaloniaHost/PathCase.cs, ./Linux/AvaloniaHost/CaseIO.cs
+$caseRoot = Join-Path ([System.IO.Path]::GetTempPath()) "emu68-case-$PID"
+[Emu68Imager.AvaloniaHost.PathCase]::Root = $caseRoot
+$null = [System.IO.Directory]::CreateDirectory("$caseRoot/ADFFiles/GlowIcons/Storage/DOSDrivers")
+[System.IO.File]::WriteAllText("$caseRoot/ADFFiles/GlowIcons/Storage/DOSDrivers/PC1.info", 'x')
+$null = New-Item -ItemType Directory -Force -Path "$caseRoot/Interim/System/Storage/DOSDrivers"
+$null = New-Item -ItemType Directory -Force -Path "$caseRoot/Interim/System/Storage/DosDrivers"
+Copy-FileEmu68Imager -SourcePath "$caseRoot/ADFFiles/GlowIcons/Storage/DosDrivers/PC1.info" -DestinationPath "$caseRoot/Interim/System/storage/DosDrivers/SMB0.info" -OriginalLinetoProcess 'test'
+$dirs = @(Get-ChildItem -Directory "$caseRoot/Interim/System/Storage" | ForEach-Object Name)
+if ($dirs.Count -ne 1 -or -not (Test-Path "$caseRoot/Interim/System/Storage/DOSDrivers/SMB0.info")) { Fail "letter case: $($dirs -join ',')" }
+if (-not (Test-Path "$caseRoot/adffiles/glowicons/storage/dosdrivers/pc1.info")) { Fail 'Test-Path ignoring case' }
+if (@(Get-ChildItem -Path "$caseRoot/ADFFiles/GlowIcons/Storage/DosDrivers/*.info").Count -ne 1) { Fail 'Get-ChildItem wildcard ignoring folder case' }
+if ([Emu68Imager.AvaloniaHost.CaseFile]::ReadAllBytes("$caseRoot/adffiles/GLOWICONS/storage/dosdrivers/PC1.INFO").Length -ne 1) { Fail 'CaseFile.ReadAllBytes' }
+Remove-Item -Recurse -Force $caseRoot
+
+# every [System.IO.File]/[System.IO.Directory] method the scripts call exists in CaseFile/CaseDirectory
+$used = Get-ChildItem ./Assets -Recurse -Include *.ps1 | Where-Object { $_.FullName -notmatch '[\/]Linux[\/]' } | Select-String -Pattern '\[System\.IO\.(File|Directory)\]::([A-Za-z]+)' -AllMatches |
+    ForEach-Object { $_.Matches } | ForEach-Object { "$($_.Groups[1].Value).$($_.Groups[2].Value)" } | Sort-Object -Unique
+foreach ($u in $used) {
+    $cls, $method = $u.Split('.')
+    $type = if ($cls -eq 'File') { [Emu68Imager.AvaloniaHost.CaseFile] } else { [Emu68Imager.AvaloniaHost.CaseDirectory] }
+    if (-not $type.GetMethod($method, [type[]]@()) -and -not ($type.GetMethods() | Where-Object Name -eq $method)) { Fail "CaseIO lacks $u" }
+}
 Pass 'overrides active'
 
 Write-Host ""
