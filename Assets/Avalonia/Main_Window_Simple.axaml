@@ -3,7 +3,7 @@
     <Window.Resources>
         <VisualBrush x:Key="DefaultMBRBrush" TileMode="Tile" DestinationRect="0,0,10,10" SourceRect="0,0,10,10">
             <VisualBrush.Visual>
-                <Canvas>
+                <Canvas Width="10" Height="10">
                     <Rectangle Fill="#FF3B67A2" Width="10" Height="10" />
                     <Path Stroke="White" StrokeThickness="0.5" Data="M 0 0 l 10 10" />
                     <Path Stroke="White" StrokeThickness="0.5" Data="M 0 10 l 10 -10" />
@@ -12,7 +12,7 @@
         </VisualBrush>
         <VisualBrush x:Key="DefaultID76Brush" TileMode="Tile" DestinationRect="0,0,10,10" SourceRect="0,0,10,10">
             <VisualBrush.Visual>
-                <Canvas>
+                <Canvas Width="10" Height="10">
                     <Rectangle Fill="#FF7B7B7B" Width="10" Height="10" />
                     <Path Stroke="White" StrokeThickness="0.5" Data="M 0 0 l 10 10" />
                     <Path Stroke="White" StrokeThickness="0.5" Data="M 0 10 l 10 -10" />
@@ -21,7 +21,7 @@
         </VisualBrush>
         <VisualBrush x:Key="DefaultAmigaWorkbenchPartitionBrush" TileMode="Tile" DestinationRect="0,0,10,10" SourceRect="0,0,10,10">
             <VisualBrush.Visual>
-                <Canvas>
+                <Canvas Width="10" Height="10">
                     <Rectangle Fill="#FFFFA997" Width="10" Height="10" />
                     <Path Stroke="White" StrokeThickness="0.5" Data="M 0 0 l 10 10" />
                     <Path Stroke="White" StrokeThickness="0.5" Data="M 0 10 l 10 -10" />
@@ -30,7 +30,7 @@
         </VisualBrush>
         <VisualBrush x:Key="ImportedMBRBrush" TileMode="Tile" DestinationRect="0,0,10,10" SourceRect="0,0,10,10">
             <VisualBrush.Visual>
-                <Canvas>
+                <Canvas Width="10" Height="10">
                     <Rectangle Fill="#FF3B67A2" Width="10" Height="10" />
                     <Path Data="M 0 10 L 10 10" Stroke="white" StrokeThickness="0.5" />
                     <Path Data="M 10 0 L 10 10" Stroke="white" StrokeThickness="0.5" />
@@ -39,7 +39,7 @@
         </VisualBrush>
         <VisualBrush x:Key="ImportedID76Brush" TileMode="Tile" DestinationRect="0,0,10,10" SourceRect="0,0,10,10">
             <VisualBrush.Visual>
-                <Canvas>
+                <Canvas Width="10" Height="10">
                     <Rectangle Fill="#FF7B7B7B" Width="10" Height="10" />
                     <Path Data="M 0 10 L 10 10" Stroke="white" StrokeThickness="0.5" />
                     <Path Data="M 10 0 L 10 10" Stroke="white" StrokeThickness="0.5" />
@@ -48,7 +48,7 @@
         </VisualBrush>
         <VisualBrush x:Key="ImportedAmigaPartitionBrush" TileMode="Tile" DestinationRect="0,0,10,10" SourceRect="0,0,10,10">
             <VisualBrush.Visual>
-                <Canvas>
+                <Canvas Width="10" Height="10">
                     <Rectangle Fill="#FFAA907C" Width="10" Height="10" />
                     <Path Data="M 0 10 L 10 10" Stroke="white" StrokeThickness="0.5" />
                     <Path Data="M 10 0 L 10 10" Stroke="white" StrokeThickness="0.5" />

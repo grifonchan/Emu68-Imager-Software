@@ -231,6 +231,11 @@ class Converter:
             new_tag = f"{RENAME_TAGS.get(owner, owner)}.{prop}"
 
         new = ET.Element(f"{{{AV_NS}}}{new_tag}", self.convert_attrs(el, tag))
+        if tag == "Canvas" and parent_tag == "VisualBrush.Visual":
+            # Avalonia renders a VisualBrush's visual at its own size; a Canvas has none by
+            # default, so the hatch tiles would be empty. Size it like the 10x10 tile.
+            new.set("Width", new.get("Width", "10"))
+            new.set("Height", new.get("Height", "10"))
         if tag == "GroupBox":
             new.set("Classes", (new.get("Classes", "") + " groupbox").strip())
         new.text = el.text

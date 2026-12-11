@@ -141,7 +141,7 @@ namespace Emu68Imager.AvaloniaHost
                     if (c is ToggleButton tb && !_watched.Contains(tb))
                     {
                         _watched.Add(tb);
-                        tb.IsCheckedChanged += (_, _) => Log($"  {name} IsCheckedChanged -> {tb.IsChecked}\n{Environment.StackTrace.Split('\n').Take(25).Aggregate((a, b) => a + "\n" + b)}");
+                        tb.IsCheckedChanged += (_, _) => Log($"  {name} IsCheckedChanged -> {tb.IsChecked}");
                     }
                     Log($"  modal depth {UiHost.ModalDepth}, main loop depth {UiHost.LoopDepth}");
                     {
