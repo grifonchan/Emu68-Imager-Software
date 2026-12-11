@@ -30,6 +30,6 @@ if [ "$cmd" = "x" ] || [ "$cmd" = "e" ]; then
         case "$a" in -o*) out="${a#-o}" ;; esac
     done
     [ -n "$out" ] || out="."
-    "$HERE/fix-names" "$out"
+    "$HERE/fix-names" --windows-names "$out"
 fi
 exit $status
