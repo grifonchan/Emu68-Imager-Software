@@ -14,6 +14,9 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Dialogs;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml;
@@ -176,6 +179,41 @@ namespace Emu68Imager.AvaloniaHost
 
         static readonly Stack<Window> _modalStack = new();
 
+        // EMU68IMAGER_DEBUG_INPUT=1: print what the mouse does to the terminal (for bug reports)
+        static readonly bool InputDebug = Environment.GetEnvironmentVariable("EMU68IMAGER_DEBUG_INPUT") == "1";
+        static bool _inputDebugClassHandlers;
+
+        static string DescribeElement(object o)
+        {
+            var parts = new List<string>();
+            var cur = o as StyledElement;
+            for (int i = 0; cur != null && i < 5; i++, cur = cur.Parent as StyledElement)
+                parts.Add(string.IsNullOrEmpty(cur.Name) ? cur.GetType().Name : $"{cur.GetType().Name}#{cur.Name}");
+            return parts.Count == 0 ? (o?.ToString() ?? "(nothing)") : string.Join(" < ", parts);
+        }
+
+        static void AttachInputDebug(Window window)
+        {
+            if (!InputDebug) return;
+            if (!_inputDebugClassHandlers)
+            {
+                _inputDebugClassHandlers = true;
+                ToggleButton.IsCheckedProperty.Changed.AddClassHandler<ToggleButton>((t, _) =>
+                    Console.Error.WriteLine($"[input] {DescribeElement(t)} IsChecked -> {t.IsChecked}"));
+            }
+            var title = window.Title;
+            window.AddHandler(InputElement.PointerPressedEvent, (object _, PointerPressedEventArgs e) =>
+                Console.Error.WriteLine($"[input] '{title}' pressed at {e.GetPosition(window)} on {DescribeElement(e.Source)} (captured: {DescribeElement(e.Pointer.Captured)}, pointer {e.Pointer.Type})"),
+                RoutingStrategies.Tunnel, true);
+            window.AddHandler(InputElement.PointerReleasedEvent, (object _, PointerReleasedEventArgs e) =>
+                Console.Error.WriteLine($"[input] '{title}' released at {e.GetPosition(window)} on {DescribeElement(e.Source)}"),
+                RoutingStrategies.Tunnel, true);
+            window.AddHandler(Button.ClickEvent, (object _, RoutedEventArgs e) =>
+                Console.Error.WriteLine($"[input] '{title}' click on {DescribeElement(e.Source)}"),
+                RoutingStrategies.Bubble, true);
+            Console.Error.WriteLine($"[input] window '{title}' scaling {window.RenderScaling}");
+        }
+
         public static int ModalDepth => _modalStack.Count;
         public static int LoopDepth { get; private set; }
 
@@ -210,6 +248,7 @@ namespace Emu68Imager.AvaloniaHost
                 }
                 window.Activate();
                 AutoTest.Attach(window);
+                AttachInputDebug(window);
                 LoopDepth++;
                 try { Dispatcher.UIThread.MainLoop(cts.Token); }
                 finally { LoopDepth--; }
