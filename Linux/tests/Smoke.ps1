@@ -84,6 +84,9 @@ try {
     $tb.ToolTip = 'tip'; if ($tb.ToolTip -ne 'tip') { Fail 'ToolTip' }
     $tb.Margin = [System.Windows.Thickness]"12,0,0,0"; if ($tb.Margin.Left -ne 12) { Fail 'Thickness facade' }
     $tb.Cursor = 'SizeWE'; $tb.Cursor = ''
+    $tb.Text = '8.000'; $tb.SelectionLength = $tb.Text.Length; $tb.SelectionStart = 0
+    if ($tb.SelectionLength -ne 5) { Fail "SelectionLength ($($tb.SelectionStart)..$($tb.SelectionEnd))" }
+    $null = $tb.ActualHeight
     $cb = [Avalonia.Controls.ComboBox]::new(); $cb.IsReadOnly = 1; if ($cb.IsHitTestVisible) { Fail 'ComboBox.IsReadOnly' }
     $chk = [Avalonia.Controls.CheckBox]::new()
     $Script:CheckedHits = 0

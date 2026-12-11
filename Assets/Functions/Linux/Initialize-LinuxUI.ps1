@@ -141,6 +141,19 @@ function Register-AvaloniaWpfShims {
         $null = $this.SetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty, $v)
     }
 
+    # --- TextBox.SelectionLength (Avalonia has SelectionStart/SelectionEnd)
+    & $Add 'Avalonia.Controls.TextBox' ScriptProperty 'SelectionLength' {
+        [Math]::Abs($this.SelectionEnd - $this.SelectionStart)
+    } {
+        param($v)
+        $len = if ($this.Text) { $this.Text.Length } else { 0 }
+        $this.SelectionEnd = [Math]::Min($len, [Math]::Max(0, $this.SelectionStart + [int]$v))
+    }
+
+    # --- ActualWidth / ActualHeight (Avalonia: Bounds)
+    & $Add 'Avalonia.Visual' ScriptProperty 'ActualWidth' { $this.Bounds.Width }
+    & $Add 'Avalonia.Visual' ScriptProperty 'ActualHeight' { $this.Bounds.Height }
+
     # --- TextBlock.Inlines may be null in Avalonia
     & $Add 'Avalonia.Controls.TextBlock' ScriptProperty 'Inlines' {
         $current = $this.GetValue([Avalonia.Controls.TextBlock]::InlinesProperty)
