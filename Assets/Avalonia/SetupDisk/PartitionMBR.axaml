@@ -2,7 +2,7 @@
 <Grid xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="Partition" Grid.Column="4" Grid.Row="3">
     <Grid.ColumnDefinitions>
         <ColumnDefinition Width="2" />
-        <ColumnDefinition x:Name="FullSpace" Width="96" />
+        <ColumnDefinition Width="96" />
         <ColumnDefinition Width="2" />
     </Grid.ColumnDefinitions>
     <Grid.RowDefinitions>

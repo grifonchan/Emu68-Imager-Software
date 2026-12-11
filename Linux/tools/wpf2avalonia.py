@@ -33,7 +33,14 @@ DST = ROOT / "Assets" / "Avalonia"
 # Attributes that have no Avalonia equivalent and do not matter for this app.
 DROP_ATTRS_ANY = {
     "SnapsToDevicePixels", "SelectionOpacity", "AutoToolTipPlacement", "CanUserAddRows",
-    "RecognizesAccessKey", "ContentSource", "WindowStyle", "Style",
+    "RecognizesAccessKey", "ContentSource", "WindowStyle", "Style", "AlternatingRowBackground",
+}
+# Enum-valued attributes: Avalonia parses enum names case-sensitively, WPF does not.
+ENUM_ATTRS = {
+    "HorizontalAlignment", "VerticalAlignment", "HorizontalContentAlignment",
+    "VerticalContentAlignment", "TextAlignment", "TextWrapping", "Orientation",
+    "FontWeight", "TileMode", "TickPlacement", "GridLinesVisibility", "SelectionMode",
+    "WindowStartupLocation", "HeadersVisibility",
 }
 DROP_ATTRS_BY_TAG = {
     "Window": {"Left", "Top", "ScrollViewer.VerticalScrollBarVisibility", "Class", "HorizontalAlignment", "VerticalAlignment"},
@@ -103,10 +110,14 @@ class Converter:
             if ns == X_NS:
                 if name == "Class":
                     continue
+                if name == "Name" and tag in ("ColumnDefinition", "RowDefinition"):
+                    continue
                 new[f"{{{X_NS}}}{name}"] = value
                 continue
             if name in DROP_ATTRS_ANY or name in DROP_ATTRS_BY_TAG.get(tag, ()):
                 continue
+            if name in ENUM_ATTRS and value[:1].islower():
+                value = value[:1].upper() + value[1:]
 
             if name == "Visibility":
                 if value.strip().lower() in ("hidden", "collapsed"):
