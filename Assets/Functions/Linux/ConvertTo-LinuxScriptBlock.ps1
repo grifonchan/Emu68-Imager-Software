@@ -34,6 +34,11 @@ function Test-LinuxPathStringExcluded {
                 return $true
             }
         }
+        if ($parent -is [System.Management.Automation.Language.InvokeMemberExpressionAst] -and
+            $parent.Member.Extent.Text -eq 'Replace' -and @($parent.Arguments) -contains $node) {
+            # e.g. $DosType.Replace("\","") on "PFS\3": not a path
+            return $true
+        }
         if ($parent -is [System.Management.Automation.Language.ConvertExpressionAst]) {
             if ($parent.Type.TypeName.FullName -match '^(System\.Text\.RegularExpressions\.)?Regex$') { return $true }
         }

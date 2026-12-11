@@ -54,6 +54,30 @@ if ($IsLinux) {
         return "No"
     }
 
+    # ------------------------------------------------------ input spreadsheet
+
+    # The spreadsheet stores paths with Windows separators (e.g. "Devs\AHI"); on Linux they
+    # become "/". DosType values such as "PFS\3" are not paths and stay as they are.
+    ${function:Get-InputFilesWindows} = ${function:Get-InputFiles}
+
+    function Get-InputFiles {
+        $result = Get-InputFilesWindows
+        if ($Script:InputCSVs) {
+            foreach ($section in $Script:InputCSVs.PSObject.Properties) {
+                $headers = @($section.Value.Headers)
+                $skip = for ($i = 0; $i -lt $headers.Count; $i++) { if ($headers[$i] -match 'DosType') { $i } }
+                foreach ($row in $section.Value.Rows) {
+                    for ($i = 0; $i -lt $row.Length; $i++) {
+                        if ($row[$i] -and $row[$i].Contains('\') -and $i -notin $skip) {
+                            $row[$i] = $row[$i].Replace('\', '/')
+                        }
+                    }
+                }
+            }
+        }
+        return $result
+    }
+
     # -------------------------------------------------------- startup tools
 
     # The input spreadsheet lists the Windows builds of the external programs (HST Imager,
