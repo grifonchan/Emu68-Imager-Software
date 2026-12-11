@@ -1,0 +1,22 @@
+#!/bin/sh
+# Emu68 Imager (Linux): convert file names that extractors wrote in the Amiga character set
+# (ISO-8859-1, e.g. "Fran\xe7ais") to UTF-8 ("Français"), as 7-Zip does on Windows.
+# Usage: fix-names FOLDER...
+command -v iconv >/dev/null 2>&1 || exit 0
+for dir in "$@"; do
+    [ -d "$dir" ] || continue
+    # deepest entries first, so renaming a folder never invalidates a path still to visit
+    LC_ALL=C find "$dir" -depth -mindepth 1 -name '*[! -~]*' -print 2>/dev/null | while IFS= read -r path; do
+        name=${path##*/}
+        parent=${path%/*}
+        if printf '%s' "$name" | iconv -f UTF-8 -t UTF-8 >/dev/null 2>&1; then continue; fi
+        new=$(printf '%s' "$name" | iconv -f ISO-8859-1 -t UTF-8) || continue
+        [ -n "$new" ] || continue
+        if [ -e "$parent/$new" ]; then
+            # already there (e.g. extracted twice): keep the newer copy
+            rm -rf -- "$parent/$new"
+        fi
+        mv -- "$path" "$parent/$new"
+    done
+done
+exit 0

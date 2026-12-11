@@ -1,10 +1,29 @@
 #!/bin/sh
-# Emu68 Imager (Linux): run the system 7-Zip (packages: 7zip, p7zip-full or p7zip).
+# Emu68 Imager (Linux): run 7-Zip (bundled 7zz, else the system one), then turn Amiga
+# (ISO-8859-1) file names in the output folder into UTF-8.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BUNDLED="$HERE/../../Programs/Linux/7zip/7zz"
-if [ -x "$BUNDLED" ]; then exec "$BUNDLED" "$@"; fi
-for c in 7z 7zz 7za; do
-    if command -v "$c" >/dev/null 2>&1; then exec "$c" "$@"; fi
-done
-echo "7-Zip not found. Install it, e.g. 'sudo apt install 7zip' or 'sudo dnf install p7zip p7zip-plugins'." >&2
-exit 127
+SEVENZIP=""
+if [ -x "$BUNDLED" ]; then SEVENZIP="$BUNDLED"
+else
+    for c in 7z 7zz 7za; do
+        if command -v "$c" >/dev/null 2>&1; then SEVENZIP="$c"; break; fi
+    done
+fi
+if [ -z "$SEVENZIP" ]; then
+    echo "7-Zip not found. Install it, e.g. 'sudo apt install 7zip' or 'sudo pacman -S 7zip'." >&2
+    exit 127
+fi
+
+"$SEVENZIP" "$@"
+status=$?
+
+if [ "$1" = "x" ] || [ "$1" = "e" ]; then
+    out=""
+    for a in "$@"; do
+        case "$a" in -o*) out="${a#-o}" ;; esac
+    done
+    [ -n "$out" ] || out="."
+    "$HERE/fix-names" "$out"
+fi
+exit $status

@@ -57,7 +57,7 @@ if ((Confirm-RunParallelFiles) -ne 'No') { Fail 'Confirm-RunParallelFiles overri
 $null = Get-RemovableMedia
 $expected = 'Join-PathMulti','Test-Administrator','Confirm-Scaling','Set-WindowState','Confirm-RunParallelFiles',
     'Get-InputFiles','Get-StartupFiles','Get-RemovableMedia','Get-MouseCoordinatesRelativetoWindow','Show-DecisionBox',
-    'Get-FolderPath','Get-SettingsSavePath','Get-SettingsLoadPath','Set-ImageLocation','Start-Process','Test-Connection','Copy-FileEmu68Imager'
+    'Get-FolderPath','Get-SettingsSavePath','Get-SettingsLoadPath','Set-ImageLocation','Start-Process','Test-Connection','Copy-FileEmu68Imager','Remove-TempFolderFiles'
 # every function the overrides file defines must be the active one
 $overrideText = Get-Content -Raw ./Assets/Functions/Linux/LinuxOverrides.ps1
 foreach ($name in $expected) {

@@ -349,6 +349,32 @@ if ($IsLinux) {
         }
     }
 
+    # --------------------------------------------------- temporary files cleanup
+
+    function Remove-TempFolderFiles {
+        # Same cleanup as on Windows, done with rm: it does not depend on Windows file
+        # attributes, and copes with names in the Amiga character set left by earlier runs.
+        param ()
+        Write-InformationMessage -Message "Checking for temporary files from previous use and removing" -NewLineAfter
+
+        $TempFolder = [System.IO.Path]::GetFullPath($Script:Settings.TempFolder)
+        $WebPackagesPath = [System.IO.Path]::GetFullPath($Script:Settings.WebPackagesDownloadLocation)
+        $errors = @()
+        if ([System.IO.Directory]::Exists($TempFolder)) {
+            $errors += & find $TempFolder -mindepth 1 -maxdepth 1 ! -name 'WebPackagesDownload' -exec rm -rf -- '{}' + 2>&1
+        }
+        if ([System.IO.Directory]::Exists($WebPackagesPath)) {
+            $errors += & find $WebPackagesPath -mindepth 1 -maxdepth 1 -type d -exec rm -rf -- '{}' + 2>&1
+        }
+        $errors = @($errors | Where-Object { "$_".Trim() })
+        if ($errors.Count) {
+            Write-ErrorMessage "Unable to delete files!"
+            Write-InformationMessage ($errors -join ' ')
+            Exit
+        }
+        Write-InformationMessage -Message "Removal of temporary files complete "
+    }
+
     # ------------------------------------------- file names: letter case (Linux)
 
     # Paths inside the imager's folder are matched regardless of letter case, as on Windows
