@@ -66,6 +66,20 @@ namespace Emu68Imager.AvaloniaHost
             builder.SetupWithoutStarting();
             _started = true;
 
+            // An error in a button handler must not close the imager (and lose the user's
+            // settings): report it and keep going. Set EMU68IMAGER_CRASH_ON_ERROR=1 to stop instead.
+            Dispatcher.UIThread.UnhandledException += (_, e) =>
+            {
+                if (Environment.GetEnvironmentVariable("EMU68IMAGER_CRASH_ON_ERROR") == "1") return;
+                e.Handled = true;
+                var message = e.Exception.GetBaseException().Message;
+                Console.Error.WriteLine($"[ERROR]  {e.Exception}");
+                AutoTest.Log($"unhandled error: {message}");
+                Dispatcher.UIThread.Post(() => MessageBox(
+                    $"Something went wrong:\n\n{message}\n\nThe details are in the terminal window. Please report them if this keeps happening.",
+                    "Emu68 Imager - error", "OK", "Error"));
+            };
+
             if (!string.IsNullOrEmpty(sharedStylesPath) && File.Exists(sharedStylesPath))
             {
                 SharedStylesPath = sharedStylesPath;

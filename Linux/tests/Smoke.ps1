@@ -64,6 +64,15 @@ foreach ($wpf in Get-ChildItem -Path './Assets/WPF' -Filter '*.xaml' -Recurse) {
     catch { Fail "$rel screenshot: $($_.Exception.GetBaseException().Message)" }
 }
 
+# ---- every Get-XAML call in the scripts must find its layout (letter case matters on Linux)
+$xamlRefs = Get-ChildItem ./Assets, ./Script -Recurse -Include *.ps1 | Select-String -Pattern "-XMLFile\s+'([^']+)'" -AllMatches |
+    ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+foreach ($ref in $xamlRefs) {
+    $resolved = Get-AvaloniaXamlPath -WpfPath $ref
+    if (-not (Test-Path -LiteralPath $resolved)) { Fail "layout used by the scripts not found: $ref" }
+}
+Pass "$(@($xamlRefs).Count) layouts referenced by the scripts resolve"
+
 # ---- shims
 try {
     $tb = [Avalonia.Controls.TextBox]::new()
