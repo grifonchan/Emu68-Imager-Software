@@ -55,6 +55,19 @@ if ((Test-Administrator) -ne $true) { Fail 'Test-Administrator override' }
 if ((Join-PathMulti './Temp' 'a\b' 'c' -ExtendedPrefix) -ne './Temp/a/b/c') { Fail "Join-PathMulti -> $(Join-PathMulti './Temp' 'a\b' 'c' -ExtendedPrefix)" }
 if ((Confirm-RunParallelFiles) -ne 'No') { Fail 'Confirm-RunParallelFiles override' }
 $null = Get-RemovableMedia
+$expected = 'Join-PathMulti','Test-Administrator','Confirm-Scaling','Set-WindowState','Confirm-RunParallelFiles',
+    'Get-InputFiles','Get-StartupFiles','Get-RemovableMedia','Get-MouseCoordinatesRelativetoWindow','Show-DecisionBox',
+    'Get-FolderPath','Get-SettingsSavePath','Get-SettingsLoadPath','Set-ImageLocation','Start-Process','Test-Connection'
+# every function the overrides file defines must be the active one
+$overrideText = Get-Content -Raw ./Assets/Functions/Linux/LinuxOverrides.ps1
+foreach ($name in $expected) {
+    if ($overrideText -notmatch "function $([regex]::Escape($name)) \{") { Fail "Linux override missing from LinuxOverrides.ps1: $name"; continue }
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if (-not $cmd -or $cmd.CommandType -ne 'Function' -or -not $overrideText.Contains($cmd.Definition.Trim().Substring(0, [Math]::Min(60, $cmd.Definition.Trim().Length)))) {
+        Fail "Linux override not active: $name"
+    }
+}
+if ((Get-Command Test-Connection).CommandType -ne 'Function') { Fail 'Test-Connection still the cmdlet (needs ping)' }
 Pass 'overrides active'
 
 Write-Host ""
