@@ -176,6 +176,9 @@ namespace Emu68Imager.AvaloniaHost
 
         static readonly Stack<Window> _modalStack = new();
 
+        public static int ModalDepth => _modalStack.Count;
+        public static int LoopDepth { get; private set; }
+
         public static Window CurrentWindow =>
             _modalStack.Count > 0 ? _modalStack.Peek() : null;
 
@@ -207,7 +210,9 @@ namespace Emu68Imager.AvaloniaHost
                 }
                 window.Activate();
                 AutoTest.Attach(window);
-                Dispatcher.UIThread.MainLoop(cts.Token);
+                LoopDepth++;
+                try { Dispatcher.UIThread.MainLoop(cts.Token); }
+                finally { LoopDepth--; }
             }
             finally
             {
