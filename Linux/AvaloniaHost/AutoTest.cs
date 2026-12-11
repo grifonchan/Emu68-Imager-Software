@@ -76,6 +76,15 @@ namespace Emu68Imager.AvaloniaHost
             if (!Enabled) return;
             var title = window.Title ?? string.Empty;
             Log($"window shown: '{title}'");
+            window.AddHandler(InputElement.PointerPressedEvent, (object sender, PointerPressedEventArgs e) =>
+                Log($"  [{title}] pressed t={e.Timestamp} clicks={e.ClickCount} source {Describe(e.Source as IInputElement)} captured {Describe(e.Pointer.Captured)} handled {e.Handled}"),
+                Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+            window.AddHandler(InputElement.PointerReleasedEvent, (object sender, PointerReleasedEventArgs e) =>
+                Log($"  [{title}] released t={e.Timestamp} source {Describe(e.Source as IInputElement)} captured {Describe(e.Pointer.Captured)} handled {e.Handled}"),
+                Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+            window.AddHandler(InputElement.PointerReleasedEvent, (object sender, PointerReleasedEventArgs e) =>
+                Log($"  [{title}] released (bubble end) handled {e.Handled}"),
+                Avalonia.Interactivity.RoutingStrategies.Bubble, true);
             Queue<string> queue = Steps.TryGetValue(title, out var q) ? q : new Queue<string>(new[] { "wait", "shot", "close" });
 
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
@@ -124,18 +133,12 @@ namespace Emu68Imager.AvaloniaHost
                         _watched.Add(tb);
                         tb.IsCheckedChanged += (_, _) => Log($"  {name} IsCheckedChanged -> {tb.IsChecked}\n{Environment.StackTrace.Split('\n').Take(25).Aggregate((a, b) => a + "\n" + b)}");
                     }
-                    void Pressed(object sender, PointerPressedEventArgs e) => Log($"  pressed t={e.Timestamp} clicks={e.ClickCount}: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
-                    void Released(object sender, PointerReleasedEventArgs e) => Log($"  released t={e.Timestamp}: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
-                    window.AddHandler(InputElement.PointerPressedEvent, Pressed, Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
-                    window.AddHandler(InputElement.PointerReleasedEvent, Released, Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
                     Log($"  modal depth {UiHost.ModalDepth}, main loop depth {UiHost.LoopDepth}");
                     {
                         var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y} click 1") { UseShellExecute = false };
                         System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
                         for (int i = 0; i < 20; i++) { UiHost.DoEvents(); System.Threading.Thread.Sleep(25); }
                     }
-                    window.RemoveHandler(InputElement.PointerPressedEvent, (EventHandler<PointerPressedEventArgs>)Pressed);
-                    window.RemoveHandler(InputElement.PointerReleasedEvent, (EventHandler<PointerReleasedEventArgs>)Released);
                 }
                 else Log($"control '{name}' not found");
                 return;
