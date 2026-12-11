@@ -429,6 +429,9 @@ if ($IsLinux) {
         if (-not $cmd) { continue }
         $proxy = [System.Management.Automation.ProxyCommand]::Create([System.Management.Automation.CommandMetadata]::new($cmd))
         $proxy = $proxy -replace '(?m)^begin\s*\r?\n\{', "begin`n{`n    Update-LinuxCasePathParameters -Bound `$PSBoundParameters"
+        # -Encoding 'utf8' is converted by an attribute the generated proxy does not carry;
+        # take any value and let the real cmdlet convert it.
+        $proxy = $proxy -replace '\[System\.Text\.Encoding\]', '[object]' 
         Set-Item -Path "function:$cmdName" -Value ([scriptblock]::Create($proxy))
     }
 

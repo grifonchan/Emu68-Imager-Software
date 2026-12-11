@@ -86,6 +86,9 @@ if ($dirs.Count -ne 1 -or -not (Test-Path "$caseRoot/Interim/System/Storage/DOSD
 if (-not (Test-Path "$caseRoot/adffiles/glowicons/storage/dosdrivers/pc1.info")) { Fail 'Test-Path ignoring case' }
 if (@(Get-ChildItem -Path "$caseRoot/ADFFiles/GlowIcons/Storage/DosDrivers/*.info").Count -ne 1) { Fail 'Get-ChildItem wildcard ignoring folder case' }
 if ([Emu68Imager.AvaloniaHost.CaseFile]::ReadAllBytes("$caseRoot/adffiles/GLOWICONS/storage/dosdrivers/PC1.INFO").Length -ne 1) { Fail 'CaseFile.ReadAllBytes' }
+'x' | Out-File -FilePath "$caseRoot/enc.txt" -Encoding utf8
+'y' | Set-Content -Path "$caseRoot/enc.txt" -Encoding ascii
+if ((Get-Content -Path "$caseRoot/ENC.TXT" -Encoding utf8) -ne 'y') { Fail 'Encoding parameter through proxies' }
 Remove-Item -Recurse -Force $caseRoot
 
 # every [System.IO.File]/[System.IO.Directory] method the scripts call exists in CaseFile/CaseDirectory
