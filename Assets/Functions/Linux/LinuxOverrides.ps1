@@ -54,6 +54,82 @@ if ($IsLinux) {
         return "No"
     }
 
+    # -------------------------------------------------------- startup tools
+
+    # The input spreadsheet lists the Windows builds of the external programs (HST Imager,
+    # HST Amiga, unadf, unlzx). On Linux those rows are skipped; HST Imager and HST Amiga are
+    # fetched as their Linux builds of the same release, the rest come from the system
+    # (see Linux/bin). Everything else in the list (Amiga files) is handled as on Windows.
+    ${function:Get-StartupFilesWindows} = ${function:Get-StartupFiles}
+
+    function Install-LinuxHstTools {
+        param ($InstallTime)
+
+        $arch = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -eq 'Arm64') { 'linux_arm64' } else { 'linux_x64' }
+        $rows = @((Get-InputFileCSV -CSV 'StartupFiles').where({ $_.InstallTime -eq $InstallTime -and $_.PackageName -in @('HST-Imager', 'HST-Amiga') }))
+
+        foreach ($Line in $rows) {
+            $folder = if ($Line.PackageName -eq 'HST-Imager') { './Programs/Linux/HSTImager' } else { './Programs/Linux/HSTAmiga' }
+            $exe = if ($Line.PackageName -eq 'HST-Imager') { 'hst.imager' } else { 'hst.amiga' }
+            $exePath = Join-Path $folder $exe
+
+            $wanted = if ($Line.Source -eq 'Github') { "$($Line.GithubRelease) $($Line.GithubName -replace 'windows_x64', $arch)" } else { $Line.SourceLocation -replace 'windows_x64', $arch }
+            $marker = Join-Path $folder '.emu68imager-version'
+            if ((Test-Path $exePath) -and (Test-Path $marker) -and ((Get-Content -Raw $marker).Trim() -eq $wanted)) {
+                Write-InformationMessage -Message "$($Line.PackageName) (Linux) is up to date"
+                continue
+            }
+
+            Write-InformationMessage -Message "Downloading $($Line.PackageName) for Linux ($wanted)"
+            if ($Line.Source -eq 'Github') {
+                $DownloadURL = Get-GithubRelease -GithubRepository $Line.SourceLocation -GithubReleaseType $Line.GithubReleaseType -Tag_Name $Line.GithubRelease -Name ($Line.GithubName -replace 'windows_x64', $arch) -GithubNameExclude $Line.GithubNameExclude -GithubSortTagPrefix $Line.GithubSortTagPrefix -GithubSortSemanticVersion $Line.GithubSortSemanticVersion -MinimumPublishedDate $Line.GithubMinimumPublishedDate
+            }
+            else {
+                $DownloadURL = $Line.SourceLocation -replace 'windows_x64', $arch
+            }
+            if (-not $DownloadURL) {
+                Write-ErrorMessage -Message "Could not find the Linux build of $($Line.PackageName)! Cannot continue!"
+                return $false
+            }
+
+            $null = New-Item -ItemType Directory -Force -Path (Join-Path $Script:Settings.TempFolder 'StartupFiles')
+            $zip = Join-Path $Script:Settings.TempFolder "StartupFiles/$($Line.PackageName)-linux.zip"
+            if (-not (Get-AmigaFileWeb -URL $DownloadURL -LocationforDL $zip -NumberofAttempts 3 -RunParallel $false -turranclient $Script:GUICurrentStatus.HttpClientTurran -httpclient $Script:GUICurrentStatus.HttpClientPowerShell)) {
+                Write-ErrorMessage -Message "Error downloading $($Line.PackageName)! Cannot continue!"
+                return $false
+            }
+            if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
+            $null = New-Item -ItemType Directory -Force -Path $folder
+            $OutputMessage = & $Script:ExternalProgramSettings.SevenZipFilePath x "-o$folder" $zip -y 2>&1
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exePath)) {
+                Write-ErrorMessage -Message "Error extracting $($Line.PackageName) for Linux!"
+                $OutputMessage | Out-File -FilePath (Join-Path $Script:Settings.LogFolder 'SevenZipError.txt') -Encoding UTF8
+                return $false
+            }
+            & chmod +x $exePath
+            Set-Content -Path $marker -Value $wanted
+        }
+        return $true
+    }
+
+    function Get-StartupFiles {
+        param ($InstallTime)
+
+        if (-not (Install-LinuxHstTools -InstallTime $InstallTime)) { return $false }
+
+        $csv = $Script:InputCSVs.StartupFiles
+        if (-not $csv) { return (Get-StartupFilesWindows -InstallTime $InstallTime) }
+        $index = [array]::IndexOf(@($csv.Headers), 'LocationtoInstall')
+        $saved = $csv.Rows
+        $kept = [System.Collections.Generic.List[String[]]]::new()
+        foreach ($row in $saved) {
+            if ($index -lt 0 -or $row[$index] -notmatch '^\.?[\\/]?Programs[\\/]') { $kept.Add($row) }
+        }
+        $csv.Rows = $kept
+        try { return (Get-StartupFilesWindows -InstallTime $InstallTime) }
+        finally { $csv.Rows = $saved }
+    }
+
     # ---------------------------------------------------------------- disks
 
     function Get-RemovableMedia {

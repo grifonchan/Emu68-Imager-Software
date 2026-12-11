@@ -21,7 +21,8 @@ jobs:
 
       - name: Tools
         run: |
-          sudo apt-get update -qq
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list || true
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq xvfb 7zip unar lhasa cmake libice6 libsm6 libfontconfig1 >/dev/null
           pwsh -NoProfile -c '$PSVersionTable.PSVersion.ToString()'
 
