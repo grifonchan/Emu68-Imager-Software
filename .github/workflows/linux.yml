@@ -43,6 +43,19 @@ jobs:
       - name: UI smoke test
         run: xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Linux/tests/Smoke.ps1 -OutDir "$RUNNER_TEMP/shots"
 
+      - name: End-to-end run of the real Script/Main.ps1 (autotest driver)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          EMU68IMAGER_AUTOTEST_DIR: ${{ runner.temp }}/shots/e2e
+          EMU68IMAGER_AUTOTEST_STEPS: "Disclaimer and Start Mode=wait,shot,click:Button_Acknowledge_Advanced;Emu68 Imager=wait,wait,shot,click:Button_SetupDisk,wait,shot,click:Button_PackageSelection,wait,wait,shot,click:Button_StartPage,wait,shot,close"
+        run: |
+          mkdir -p "$EMU68IMAGER_AUTOTEST_DIR"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Script/Main.ps1 2>&1 | tee "$EMU68IMAGER_AUTOTEST_DIR/console.txt"
+          cp -r Logs "$EMU68IMAGER_AUTOTEST_DIR/" 2>/dev/null || true
+
       - name: Dump input spreadsheet sections used for startup (diagnostic)
         if: always()
         continue-on-error: true

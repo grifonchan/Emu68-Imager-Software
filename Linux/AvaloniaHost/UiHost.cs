@@ -192,6 +192,7 @@ namespace Emu68Imager.AvaloniaHost
                     window.Show();
                 }
                 window.Activate();
+                AutoTest.Attach(window);
                 Dispatcher.UIThread.MainLoop(cts.Token);
             }
             finally
