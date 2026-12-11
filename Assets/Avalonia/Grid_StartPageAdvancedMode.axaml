@@ -3,9 +3,9 @@
     <HeaderedContentControl x:Name="SettingsEmu68Imager_GroupBox" Header="Settings" Background="Transparent" Margin="7,30,0,128" VerticalAlignment="Top" HorizontalAlignment="Left" Height="120" Width="220" Classes="groupbox">
         <Grid Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top">
             <TextBox x:Name="DeleteFiles_Label" Margin="25,5,0,0" TextWrapping="Wrap" Text="Delete Existing Downloaded Files" VerticalAlignment="Top" BorderBrush="Transparent" Background="Transparent" IsReadOnly="True" IsUndoEnabled="False" IsTabStop="False" IsHitTestVisible="False" Focusable="False" TextAlignment="Left" />
-            <CheckBox x:Name="DeleteFiles_CheckBox" Content="Delete Existing DownloadedFiles" HorizontalAlignment="Left" Margin="5,5,0,0" VerticalAlignment="Top" Height="15" Width="15" IsChecked="False" />
+            <CheckBox x:Name="DeleteFiles_CheckBox" Content="Delete Existing DownloadedFiles" HorizontalAlignment="Left" Margin="5,5,0,0" VerticalAlignment="Top" IsChecked="False" />
             <TextBox x:Name="RunParallel_Label" Margin="25,25,0,0" TextWrapping="Wrap" Text="Download Files in Parallel" VerticalAlignment="Top" BorderBrush="Transparent" Background="Transparent" IsReadOnly="True" IsUndoEnabled="False" IsTabStop="False" IsHitTestVisible="False" Focusable="False" TextAlignment="Left" />
-            <CheckBox x:Name="RunParallel_CheckBox" Content="Delete Existing DownloadedFiles" HorizontalAlignment="Left" Margin="5,25,0,0" VerticalAlignment="Top" Height="15" Width="15" IsChecked="False" />
+            <CheckBox x:Name="RunParallel_CheckBox" Content="Delete Existing DownloadedFiles" HorizontalAlignment="Left" Margin="5,25,0,0" VerticalAlignment="Top" IsChecked="False" />
             <TextBox x:Name="Emu68Version_Label" HorizontalAlignment="Left" Margin="5,45,0,0" TextWrapping="Wrap" Width="200" Text="Select Emu68 Version" VerticalAlignment="Top" BorderBrush="Transparent" Background="Transparent" IsReadOnly="True" IsUndoEnabled="False" IsTabStop="False" IsHitTestVisible="False" Focusable="False" HorizontalContentAlignment="Center" FontWeight="Bold" FontSize="14" TextAlignment="Center" />
             <ComboBox x:Name="Emu68Version_DropDown" HorizontalAlignment="Left" Margin="5,70,0,0" VerticalAlignment="Top" Width="190" />
         </Grid>

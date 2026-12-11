@@ -161,6 +161,15 @@ class Converter:
                 continue
             new[name] = value
 
+        if tag in ("CheckBox", "RadioButton"):
+            # WPF draws the box and lets the caption overflow a tiny size (e.g. 15x15);
+            # Avalonia clips the box, so let such controls size themselves.
+            try:
+                if float(new.get("Width", "1000")) < 30:
+                    new.pop("Width", None)
+                    new.pop("Height", None)
+            except ValueError:
+                pass
         if tag == "TextBox":
             hca = el.attrib.get("HorizontalContentAlignment")
             if hca in ("Center", "Right") and "TextAlignment" not in names:
