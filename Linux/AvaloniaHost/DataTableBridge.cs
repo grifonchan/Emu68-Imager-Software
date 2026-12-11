@@ -1,0 +1,160 @@
+// Lets the scripts keep binding System.Data.DataTable views to DataGrids, as they do with WPF.
+//
+// WPF understands DataRowView through TypeDescriptor; Avalonia does not. Each row is wrapped
+// in a RowItem that
+//   * exposes columns through a string indexer, so XAML binds with {Binding [ColumnName]}
+//   * is a DynamicObject, so PowerShell code like $grid.SelectedItem.PackageName keeps working
+//   * writes edits (e.g. ticking a check box) straight back to the DataRow.
+
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Data;
+using System.Dynamic;
+using Avalonia.Controls;
+using Avalonia.Data;
+
+namespace Emu68Imager.AvaloniaHost
+{
+    public sealed class RowItem : DynamicObject, INotifyPropertyChanged
+    {
+        public RowItem(DataRowView view) { View = view; }
+
+        public DataRowView View { get; }
+        public DataRow Row => View.Row;
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public object this[string column]
+        {
+            get
+            {
+                var v = View[column];
+                return v == DBNull.Value ? null : v;
+            }
+            set
+            {
+                var col = Row.Table.Columns[column];
+                object toStore = value ?? (object)DBNull.Value;
+                if (col != null && value != null && col.DataType != value.GetType())
+                {
+                    try { toStore = Convert.ChangeType(value, col.DataType); } catch { }
+                }
+                View.BeginEdit();
+                View[column] = toStore;
+                View.EndEdit();
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+            }
+        }
+
+        public object this[int index]
+        {
+            get { var v = View[index]; return v == DBNull.Value ? null : v; }
+        }
+
+        public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+
+        public override bool TryGetMember(GetMemberBinder binder, out object result)
+        {
+            if (Row.Table.Columns.Contains(binder.Name))
+            {
+                result = this[binder.Name];
+                return true;
+            }
+            result = null;
+            return false;
+        }
+
+        public override bool TrySetMember(SetMemberBinder binder, object value)
+        {
+            if (!Row.Table.Columns.Contains(binder.Name)) return false;
+            this[binder.Name] = value;
+            return true;
+        }
+
+        public override System.Collections.Generic.IEnumerable<string> GetDynamicMemberNames()
+        {
+            foreach (DataColumn c in Row.Table.Columns) yield return c.ColumnName;
+        }
+
+        public override string ToString() => string.Join(", ", Row.ItemArray);
+    }
+
+    /// <summary>Live list of RowItems that follows a DataView (rows added, removed, filtered, sorted).</summary>
+    public sealed class DataViewCollection : ObservableCollection<RowItem>
+    {
+        public DataViewCollection(DataView view)
+        {
+            View = view;
+            Rebuild();
+            view.ListChanged += OnListChanged;
+        }
+
+        public DataView View { get; }
+
+        void OnListChanged(object sender, ListChangedEventArgs e)
+        {
+            if (e.ListChangedType == ListChangedType.ItemChanged && e.NewIndex >= 0 && e.NewIndex < Count)
+            {
+                this[e.NewIndex].Refresh();
+                return;
+            }
+            Rebuild();
+        }
+
+        void Rebuild()
+        {
+            ClearItems();
+            foreach (DataRowView rv in View) Add(new RowItem(rv));
+        }
+    }
+
+    public static class DataTableBridge
+    {
+        /// <summary>
+        /// Binds a DataView/DataTable to an Avalonia DataGrid. When the grid has no columns declared
+        /// (WPF AutoGenerateColumns), text columns are created from the table, skipping hidden ones.
+        /// </summary>
+        public static DataViewCollection Bind(DataGrid grid, object source)
+        {
+            var view = source switch
+            {
+                DataView v => v,
+                DataTable t => t.DefaultView,
+                _ => throw new ArgumentException("Expected a DataView or DataTable", nameof(source))
+            };
+
+            if (grid.Columns.Count == 0 || grid.AutoGenerateColumns)
+            {
+                grid.AutoGenerateColumns = false;
+                grid.Columns.Clear();
+                foreach (DataColumn c in view.Table.Columns)
+                {
+                    if (c.ColumnMapping == MappingType.Hidden) continue;
+                    DataGridColumn column;
+                    if (c.DataType == typeof(bool))
+                    {
+                        column = new DataGridCheckBoxColumn
+                        {
+                            Binding = new Binding($"[{c.ColumnName}]") { Mode = c.ReadOnly ? BindingMode.OneWay : BindingMode.TwoWay }
+                        };
+                    }
+                    else
+                    {
+                        column = new DataGridTextColumn
+                        {
+                            Binding = new Binding($"[{c.ColumnName}]") { Mode = c.ReadOnly ? BindingMode.OneWay : BindingMode.TwoWay }
+                        };
+                    }
+                    column.Header = c.ColumnName;
+                    column.IsReadOnly = c.ReadOnly;
+                    grid.Columns.Add(column);
+                }
+            }
+
+            var items = new DataViewCollection(view);
+            grid.ItemsSource = items;
+            return items;
+        }
+    }
+}

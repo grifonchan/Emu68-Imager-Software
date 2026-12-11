@@ -81,3 +81,7 @@ Desktop.ini
 !/UserFiles/ExistingApplications/
 /UserFiles/ExistingApplications/*
 !/UserFiles/ExistingApplications/Put Miami and Roadshow Files here.txt
+
+# Linux port: built / downloaded at install time
+Programs/Avalonia/
+Programs/Linux/

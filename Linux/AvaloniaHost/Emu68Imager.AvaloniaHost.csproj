@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Small helper library that lets the PowerShell scripts of Emu68 Imager drive an
+    Avalonia UI on Linux (WPF only exists on Windows).
+
+    Build:  see Linux/build-avalonia.sh (dotnet publish, framework dependent, linux-x64)
+    The output folder must contain this dll, every Avalonia dll and the native
+    libSkiaSharp.so / libHarfBuzzSharp.so, all flat in one folder.
+
+    TargetFramework must match the .NET runtime of PowerShell 7.4 (net8.0).
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AvaloniaVersion>11.2.3</AvaloniaVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Dialogs" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+
+</Project>

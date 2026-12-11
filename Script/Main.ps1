@@ -20,8 +20,10 @@
 Script for Emu68Imager 
 #> 
 
-Add-Type -AssemblyName PresentationFramework
-Add-Type -AssemblyName System.Windows.Forms
+if (-not $IsLinux) {
+    Add-Type -AssemblyName PresentationFramework
+    Add-Type -AssemblyName System.Windows.Forms
+}
 Add-Type -AssemblyName System.Net.Http
 
 #Set-Location -Path "C:\Users\Matt\OneDrive\Documents\DiskPartitioner"
@@ -30,18 +32,34 @@ Set-Location -Path (Split-Path -Path $PSScriptRoot -Parent)
 [System.IO.Directory]::SetCurrentDirectory((Split-Path -Path $PSScriptRoot -Parent)) # Needed for Powershell 5 Compatibility
 
 
-Get-ChildItem -Path '.\Assets\Variables\' -File -Recurse | ForEach-Object {
-    . ($_).fullname
+if ($IsLinux) {
+    # Linux: scripts are loaded through a converter that turns Windows path separators in
+    # string literals into "/" (see Assets/Functions/Linux/ConvertTo-LinuxScriptBlock.ps1),
+    # and the Linux replacements of Windows-only functions are loaded last.
+    . (Join-Path $PSScriptRoot '../Assets/Functions/Linux/ConvertTo-LinuxScriptBlock.ps1')
+    Get-ChildItem -Path './Assets/Variables/' -File -Recurse | ForEach-Object {
+        . (ConvertTo-LinuxScriptBlock -Path $_.FullName)
+    }
+    Get-ChildItem -Path './Assets/Functions/' -File -Recurse | Sort-Object { $_.FullName -match '[\\/]Functions[\\/]Linux[\\/]' } | ForEach-Object {
+        . (ConvertTo-LinuxScriptBlock -Path $_.FullName)
+    }
+    Initialize-LinuxUI
 }
+else {
+    Get-ChildItem -Path '.\Assets\Variables\' -File -Recurse | ForEach-Object {
+        . ($_).fullname
+    }
 
-Get-ChildItem -Path '.\Assets\Functions\' -File -Recurse | ForEach-Object {
-    . ($_).fullname
+    Get-ChildItem -Path '.\Assets\Functions\' -File -Recurse | ForEach-Object {
+        . ($_).fullname
+    }
 }
 
 
 $CurrentPath = (Get-Location).Path
 
-if ($CurrentPath -cmatch '[^a-zA-Z0-9\s\.\-_:\\]'){
+$PathCheckPattern = if ($IsLinux) { '[^a-zA-Z0-9\s\.\-_/]' } else { '[^a-zA-Z0-9\s\.\-_:\\]' }
+if ($CurrentPath -cmatch $PathCheckPattern){
     Write-ErrorMessage -NoLog -Message "The path to the Emu68 Imager (`"$CurrentPath`") contains special characters which may cause issues with some of the tools used in the image creation process. Please move Emu68 Imager to a location that does not contain any special characters and try again."
     exit
 }

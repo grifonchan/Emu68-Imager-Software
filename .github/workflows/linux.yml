@@ -1,0 +1,71 @@
+name: Linux build and test
+
+on:
+  push:
+    branches: [ linux-avalonia ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb 7zip unar lhasa libice6 libsm6 libfontconfig1 >/dev/null
+          pwsh -NoProfile -c '$PSVersionTable.PSVersion.ToString()'
+
+      - name: Build Avalonia UI helper
+        run: bash Linux/build-avalonia.sh
+
+      - name: XAML up to date with WPF sources
+        run: |
+          python3 Linux/tools/wpf2avalonia.py >/dev/null
+          git diff --exit-code -- Assets/Avalonia
+
+      - name: Script loading on Linux (path conversion, overrides)
+        run: pwsh -NoProfile -File Linux/tests/Load.ps1
+
+      - name: UI smoke test
+        run: xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Linux/tests/Smoke.ps1 -OutDir "$RUNNER_TEMP/shots"
+
+      - name: Dump input spreadsheet sections used for startup (diagnostic)
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -sSL "https://docs.google.com/spreadsheets/d/1GeggL_zOH4MpJs-Kx0ywXR6RyOwLbp7Wb0_9qcTYftw/export?format=tsv&gid=765528653" -o "$RUNNER_TEMP/input.tsv"
+          wc -l "$RUNNER_TEMP/input.tsv"
+          grep -n '^#START_' "$RUNNER_TEMP/input.tsv" | head -100
+          awk '/^#START_StartupFiles/{p=1} p{print} /^#START_/{if(p&&!/StartupFiles/)exit}' "$RUNNER_TEMP/input.tsv" | head -60
+          cp "$RUNNER_TEMP/input.tsv" "$RUNNER_TEMP/shots/input.tsv" || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+
+      - name: Package
+        run: |
+          VERSION=$(grep -m1 '^\.VERSION' Script/Main.ps1 | awk '{print $2}')
+          NAME="Emu68Imager-${VERSION}-linux-x64"
+          mkdir -p "$RUNNER_TEMP/pkg/$NAME"
+          git ls-files | grep -v '^\.github/' | tar -cf - -T - | tar -xf - -C "$RUNNER_TEMP/pkg/$NAME"
+          cp -r Programs/Avalonia "$RUNNER_TEMP/pkg/$NAME/Programs/"
+          tar -C "$RUNNER_TEMP/pkg" -czf "$RUNNER_TEMP/$NAME.tar.gz" "$NAME"
+          echo "PKG=$RUNNER_TEMP/$NAME.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: emu68imager-linux-x64
+          path: ${{ env.PKG }}

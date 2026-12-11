@@ -51,6 +51,15 @@ function Start-HSTCommands {
     
     $startInfo.FileName = $([System.IO.Path]::GetFullPath("$($Script:ExternalProgramSettings.HSTImagerPath)"))
     $startInfo.Arguments = $Arguments
+    if ($IsLinux) {
+        # Linux: writing to a physical drive (/dev/...) needs root. The UI runs as the desktop
+        # user; emu68imager.sh keeps a sudo session open so this works without a prompt here.
+        $NeedsRoot = (($HSTScript.Command -join "`n") -match '(^|\s|")/dev/') -and ((& id -u) -ne '0')
+        if ($NeedsRoot) {
+            $startInfo.Arguments = "-n -- `"$($startInfo.FileName)`" $Arguments"
+            $startInfo.FileName = 'sudo'
+        }
+    }
     $startInfo.RedirectStandardOutput = $true
     $startInfo.UseShellExecute = $false
     $startInfo.CreateNoWindow = $true

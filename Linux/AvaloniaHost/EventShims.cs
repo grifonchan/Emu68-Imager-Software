@@ -1,0 +1,117 @@
+// Event helpers used by the PowerShell compatibility layer (Assets/Functions/Linux).
+//
+// The scripts subscribe to WPF events (Checked, MouseLeftButtonDown, RequestNavigate, ...).
+// Avalonia names or shapes some of these differently. The compatibility layer maps the WPF
+// add_X calls onto these helpers; PowerShell converts the script's handler block into the
+// typed delegate, so $this and $_ keep meaning sender and event args inside the handler.
+
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+
+namespace Emu68Imager.AvaloniaHost
+{
+    public class NavigateEventArgs : RoutedEventArgs
+    {
+        public Uri Uri { get; init; }
+    }
+
+    public static class EventShims
+    {
+        // ------------------------------------------------------- toggle buttons
+
+        public static void AddChecked(ToggleButton button, EventHandler<RoutedEventArgs> handler)
+        {
+            button.IsCheckedChanged += (s, e) => { if (button.IsChecked == true) handler(s, e); };
+        }
+
+        public static void AddUnchecked(ToggleButton button, EventHandler<RoutedEventArgs> handler)
+        {
+            button.IsCheckedChanged += (s, e) => { if (button.IsChecked == false) handler(s, e); };
+        }
+
+        // ------------------------------------------------------------- keyboard
+
+        /// <summary>KeyDown including keys the control already handled (TextBox eats Enter otherwise).</summary>
+        public static void AddKeyDown(InputElement element, EventHandler<KeyEventArgs> handler)
+        {
+            element.AddHandler(InputElement.KeyDownEvent, handler, RoutingStrategies.Bubble, handledEventsToo: true);
+        }
+
+        // ---------------------------------------------------------------- mouse
+
+        public static void AddMouseLeftButtonDown(InputElement element, EventHandler<PointerPressedEventArgs> handler)
+        {
+            element.AddHandler(InputElement.PointerPressedEvent, (s, e) =>
+            {
+                if (e.GetCurrentPoint(element).Properties.IsLeftButtonPressed) handler(s, e);
+            }, RoutingStrategies.Bubble, handledEventsToo: true);
+        }
+
+        public static void AddMouseLeftButtonUp(InputElement element, EventHandler<PointerReleasedEventArgs> handler)
+        {
+            element.AddHandler(InputElement.PointerReleasedEvent, (s, e) =>
+            {
+                if (e.InitialPressMouseButton == MouseButton.Left) handler(s, e);
+            }, RoutingStrategies.Bubble, handledEventsToo: true);
+        }
+
+        public static void AddMouseMove(InputElement element, EventHandler<PointerEventArgs> handler)
+        {
+            element.AddHandler(InputElement.PointerMovedEvent, handler, RoutingStrategies.Bubble, handledEventsToo: true);
+        }
+
+        // ------------------------------------------------------------ hyperlink
+
+        /// <summary>Link buttons (Classes="hyperlink") carry the URL in Tag; raise a WPF-like RequestNavigate.</summary>
+        public static void AddRequestNavigate(Button button, EventHandler<NavigateEventArgs> handler)
+        {
+            button.Click += (s, e) =>
+            {
+                var url = button.Tag?.ToString();
+                if (string.IsNullOrWhiteSpace(url)) return;
+                var args = new NavigateEventArgs { Uri = new Uri(url) };
+                handler(s, args);
+            };
+        }
+
+        // ------------------------------------------------------------- datagrid
+
+        public static void AddSelectedCellsChanged(DataGrid grid, EventHandler<SelectionChangedEventArgs> handler)
+        {
+            grid.SelectionChanged += handler;
+        }
+
+        // ------------------------------------------------ pointer position tracking
+
+        static Window _tracked;
+        public static double PointerX { get; private set; }
+        public static double PointerY { get; private set; }
+        public static bool LeftButtonPressed { get; private set; }
+
+        /// <summary>
+        /// Remembers the last pointer position inside <paramref name="window"/> (client coordinates)
+        /// and the left button state; replaces [System.Windows.Forms.Cursor]::Position on Linux.
+        /// </summary>
+        public static void TrackPointer(Window window)
+        {
+            if (ReferenceEquals(_tracked, window)) return;
+            _tracked = window;
+
+            void Update(PointerEventArgs e)
+            {
+                var p = e.GetPosition(window);
+                PointerX = p.X;
+                PointerY = p.Y;
+                LeftButtonPressed = e.GetCurrentPoint(window).Properties.IsLeftButtonPressed;
+            }
+
+            window.AddHandler(InputElement.PointerMovedEvent, (_, e) => Update(e), RoutingStrategies.Tunnel, true);
+            window.AddHandler(InputElement.PointerPressedEvent, (_, e) => Update(e), RoutingStrategies.Tunnel, true);
+            window.AddHandler(InputElement.PointerReleasedEvent, (_, e) => Update(e), RoutingStrategies.Tunnel, true);
+        }
+    }
+}

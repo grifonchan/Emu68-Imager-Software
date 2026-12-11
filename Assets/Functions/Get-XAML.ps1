@@ -11,6 +11,23 @@ function Get-XAML {
     # $XMLFile = '.\Assets\WPF\Grid_DiskPartition.xaml'
     # $WPFPrefix = 'Test'
 
+    if ($IsLinux) {
+        # Linux: same layouts converted to Avalonia (Assets/Avalonia), see Assets/Functions/Linux
+        $Loaded = Import-AvaloniaXaml -WpfPath $XMLFile
+        $XAMLtoReturn = $Loaded.Root
+        if ($AddWPFVariables){
+            $Loaded.Names | Where-Object {$_ -notmatch 'Window'} | ForEach-Object {
+                Set-Variable -Scope Script -Name "$WPFPrefix$_" -Value ([Emu68Imager.AvaloniaHost.UiHost]::FindByName($XAMLtoReturn, $_))
+            }
+        }
+        if ($ActionsPath){
+            Get-ChildItem -Path $ActionsPath -File | ForEach-Object {
+                . (ConvertTo-LinuxScriptBlock -Path $_.FullName)
+            }
+        }
+        return $XAMLtoReturn
+    }
+
     [xml]$ParsedXML = (get-content $XMLFile) -replace 'mc:Ignorable="d"','' -replace "x:N",'N' -replace '^<Win.*', '<Window'
    
     # if (($Script:GUICurrentStatus.OperationMode -eq "Simple") -and ($ParsedXML.Window.Title -eq "Emu68 Imager")){

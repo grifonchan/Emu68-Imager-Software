@@ -1,0 +1,145 @@
+<!--
+  Shared styles for the Linux (Avalonia) UI of Emu68 Imager.
+
+  The window layouts come from the WPF version and position every control with fixed
+  margins and sizes, so these styles make Avalonia's Fluent controls about as compact as
+  the classic WPF ones, and add the two WPF controls Avalonia lacks (GroupBox, Hyperlink).
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector="Window">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Background" Value="#FFF0F0F0" />
+  </Style>
+
+  <!-- WPF metrics: small paddings, no minimum heights. -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="2,1" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#FFABADB3" />
+    <Setter Property="Background" Value="White" />
+  </Style>
+  <!-- Read-only text boxes are used as labels: keep them flat in every state. -->
+  <Style Selector="TextBox[IsReadOnly=True]">
+    <Setter Property="Padding" Value="2,0" />
+  </Style>
+  <Style Selector="TextBox[IsReadOnly=True]:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+  </Style>
+  <Style Selector="TextBox[IsReadOnly=True]:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+    <Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="4,0,0,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="#FFEAEAEA" />
+    <Setter Property="BorderBrush" Value="#FFACACAC" />
+  </Style>
+
+  <Style Selector="CheckBox, RadioButton">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="4,0,0,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="#FF707070" />
+    <Setter Property="Background" Value="#FFDDDDDD" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Label">
+    <Setter Property="Padding" Value="5" />
+  </Style>
+
+  <Style Selector="Slider">
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <!-- GroupBox replacement: HeaderedContentControl Classes="groupbox" -->
+  <Style Selector="HeaderedContentControl.groupbox">
+    <Setter Property="BorderBrush" Value="#FFD5DFE5" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Grid.RowSpan="2" Margin="0,8,0,0"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="3" />
+          <Border Grid.Row="0" Margin="6,0,0,0" Padding="3,0"
+                  HorizontalAlignment="Left"
+                  Background="{Binding $parent[Window].Background}">
+            <ContentPresenter Content="{TemplateBinding Header}"
+                              TextElement.FontWeight="{TemplateBinding FontWeight}" />
+          </Border>
+          <ContentPresenter Grid.Row="1" Margin="6,2,6,6"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Hyperlink replacement: Button Classes="hyperlink" with the URL in Tag -->
+  <Style Selector="Button.hyperlink">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Foreground" Value="#FF0066CC" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <TextBlock Text="{TemplateBinding Content}"
+                   Foreground="{TemplateBinding Foreground}"
+                   FontSize="{TemplateBinding FontSize}"
+                   TextDecorations="Underline" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.hyperlink:pointerover">
+    <Setter Property="Foreground" Value="#FF003E7E" />
+  </Style>
+
+  <Style Selector="DataGrid">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="DataGridCell">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="DataGridRow">
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+</Styles>

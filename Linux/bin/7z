@@ -1,0 +1,7 @@
+#!/bin/sh
+# Emu68 Imager (Linux): run the system 7-Zip (packages: 7zip, p7zip-full or p7zip).
+for c in 7z 7zz 7za; do
+    if command -v "$c" >/dev/null 2>&1; then exec "$c" "$@"; fi
+done
+echo "7-Zip not found. Install it, e.g. 'sudo apt install 7zip' or 'sudo dnf install p7zip p7zip-plugins'." >&2
+exit 127

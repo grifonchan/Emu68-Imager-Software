@@ -1,0 +1,6 @@
+#!/bin/sh
+# Emu68 Imager (Linux): extract an LZX archive into the current folder, like unlzx.exe.
+if command -v unlzx >/dev/null 2>&1; then exec unlzx "$@"; fi
+if command -v unar >/dev/null 2>&1; then exec unar -q -f -D -o . "$@"; fi
+echo "No LZX extractor found. Install unar, e.g. 'sudo apt install unar'." >&2
+exit 127

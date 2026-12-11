@@ -1,0 +1,108 @@
+# Smoke test for the Linux UI layer. Run under a display (CI uses xvfb-run):
+#   xvfb-run -a pwsh -NoProfile -File Linux/tests/Smoke.ps1 -OutDir /tmp/shots
+# Loads every Avalonia layout through the same Get-XAML the imager uses, checks that every
+# named control is found, exercises the WPF shims and saves a PNG per layout.
+
+param (
+    [string]$OutDir = (Join-Path ([System.IO.Path]::GetTempPath()) 'emu68imager-shots')
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+Set-Location $Root
+[System.IO.Directory]::SetCurrentDirectory($Root)
+$null = New-Item -ItemType Directory -Force -Path $OutDir
+
+$Failures = [System.Collections.Generic.List[string]]::new()
+function Fail([string]$m) { $Failures.Add($m); Write-Host "FAIL: $m" -ForegroundColor Red }
+function Pass([string]$m) { Write-Host "ok:   $m" -ForegroundColor Green }
+
+# Same loading as Script/Main.ps1
+. ./Assets/Functions/Linux/ConvertTo-LinuxScriptBlock.ps1
+Get-ChildItem -Path './Assets/Variables/' -File -Recurse | ForEach-Object { . (ConvertTo-LinuxScriptBlock -Path $_.FullName) }
+Get-ChildItem -Path './Assets/Functions/' -File -Recurse | Sort-Object { $_.FullName -match '[\\/]Functions[\\/]Linux[\\/]' } | ForEach-Object {
+    . (ConvertTo-LinuxScriptBlock -Path $_.FullName)
+}
+Pass "all scripts dot-sourced"
+
+Initialize-LinuxUI
+Pass "Avalonia started"
+
+$i = 0
+foreach ($wpf in Get-ChildItem -Path './Assets/WPF' -Filter '*.xaml' -Recurse) {
+    $i++
+    $rel = [System.IO.Path]::GetRelativePath($Root, $wpf.FullName)
+    $prefix = "T${i}_"
+    try {
+        $rootEl = Get-XAML -WPFPrefix $prefix -XMLFile ".\$($rel -replace '/', '\')" -AddWPFVariables
+    }
+    catch {
+        Fail "$rel failed to load: $($_.Exception.GetBaseException().Message)"
+        continue
+    }
+    $loaded = Import-AvaloniaXaml -WpfPath $rel
+    $missing = @($loaded.Names | Where-Object { $_ -notmatch 'Window' } | Where-Object {
+        $null -eq (Get-Variable -Scope Script -Name "$prefix$_" -ValueOnly -ErrorAction SilentlyContinue)
+    })
+    if ($missing.Count) { Fail "$rel : controls not found: $($missing -join ', ')" } else { Pass "$rel loaded, $($loaded.Names.Count) names" }
+
+    $png = Join-Path $OutDir (($rel -replace '[\\/]', '_') + '.png')
+    try {
+        if ($rootEl -is [Avalonia.Controls.Window]) {
+            [Emu68Imager.AvaloniaHost.UiHost]::SaveScreenshot($rootEl, $png)
+            $rootEl.Close()
+        }
+        else {
+            $w = [Avalonia.Controls.Window]::new()
+            $w.Width = 1400; $w.Height = 1000
+            $w.Content = $rootEl
+            [Emu68Imager.AvaloniaHost.UiHost]::SaveScreenshot($w, $png)
+            $w.Close()
+        }
+        Pass "screenshot $png"
+    }
+    catch { Fail "$rel screenshot: $($_.Exception.GetBaseException().Message)" }
+}
+
+# ---- shims
+try {
+    $tb = [Avalonia.Controls.TextBox]::new()
+    $tb.Visibility = 'Hidden';  if ($tb.IsVisible) { Fail 'Visibility Hidden' }
+    $tb.Visibility = 'Visible'; if (-not $tb.IsVisible -or $tb.Visibility -ne 'Visible') { Fail 'Visibility Visible' }
+    $tb.Background = '#FF6688BB'; if ($tb.Background.Color.ToString() -notmatch '6688bb') { Fail "Background string -> $($tb.Background)" }
+    $tb.Foreground = 'Red'
+    $tb.ToolTip = 'tip'; if ($tb.ToolTip -ne 'tip') { Fail 'ToolTip' }
+    $tb.Margin = [System.Windows.Thickness]"12,0,0,0"; if ($tb.Margin.Left -ne 12) { Fail 'Thickness facade' }
+    $tb.Cursor = 'SizeWE'; $tb.Cursor = ''
+    $cb = [Avalonia.Controls.ComboBox]::new(); $cb.IsReadOnly = 1; if ($cb.IsHitTestVisible) { Fail 'ComboBox.IsReadOnly' }
+    $chk = [Avalonia.Controls.CheckBox]::new()
+    $Script:CheckedHits = 0
+    $chk.add_Checked({ $Script:CheckedHits++ })
+    $chk.add_UnChecked({ $Script:CheckedHits += 10 })
+    $chk.IsChecked = $true; $chk.IsChecked = $false
+    if ($Script:CheckedHits -ne 11) { Fail "Checked/Unchecked shim ($Script:CheckedHits)" }
+    $txb = [Avalonia.Controls.TextBlock]::new(); $txb.Inlines.Clear()
+    $g = [Avalonia.Controls.Grid]::new(); $g.AddChild([Avalonia.Controls.Button]::new()); if ($g.Children.Count -ne 1) { Fail 'AddChild' }
+
+    $dt = [System.Data.DataTable]::new()
+    $null = $dt.Columns.Add('PackageName', [string]); $null = $dt.Columns.Add('Selected', [bool])
+    $null = $dt.Rows.Add('MUI', $true); $null = $dt.Rows.Add('WHDLoad', $false)
+    $dg = [Avalonia.Controls.DataGrid]::new()
+    $dg.ItemsSource = $dt.DefaultView
+    if ($dg.Columns.Count -ne 2) { Fail "DataGrid autogen columns ($($dg.Columns.Count))" }
+    $first = @($dg.ItemsSource)[0]
+    if ($first.PackageName -ne 'MUI') { Fail "RowItem dynamic member ($($first.PackageName))" }
+    $first.Selected = $false
+    if ($dt.Rows[0].Selected -ne $false) { Fail 'RowItem write-back' }
+    $null = $dt.Rows.Add('IBrowse', $true)
+    if (@($dg.ItemsSource).Count -ne 3) { Fail 'DataView live update' }
+    Pass 'shims exercised'
+}
+catch { Fail "shims: $($_.Exception.GetBaseException().Message) at $($_.InvocationInfo.PositionMessage)" }
+
+Write-Host ""
+if ($Failures.Count) {
+    Write-Host "$($Failures.Count) failure(s)" -ForegroundColor Red
+    exit 1
+}
+Write-Host "All smoke tests passed" -ForegroundColor Green

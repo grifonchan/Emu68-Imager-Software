@@ -1,7 +1,19 @@
 $Script:DP_Settings = [PSCustomObject]@{
     PartitionPrefix = 'WPF_DP_Partition_'
 }
-$osInfo = Get-CimInstance -ClassName Win32_OperatingSystem
+if ($IsLinux) {
+    $osInfo = [PSCustomObject]@{
+        Caption = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+        OSArchitecture = switch ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) {
+            'X64'   { '64-bit' }
+            'Arm64' { 'ARM 64-bit' }
+            default { $_ }
+        }
+    }
+}
+else {
+    $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem
+}
 
 $Script:Settings = [PSCustomObject]@{
     MBRSectorSizeBytes = [int]512
@@ -24,8 +36,8 @@ $Script:Settings = [PSCustomObject]@{
     AmigaWorkDiskDHeight = 160
     Version = $null
     PowershellVersion = "$($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"           
-    NetFrameworkrelease = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release
-    WindowsLocale = ((((Get-WinSystemLocale).Name).Tostring())+' ('+(((Get-WinSystemLocale).DisplayName).Tostring())+')')
+    NetFrameworkrelease = if ($IsLinux) { "n/a (.NET $([System.Environment]::Version))" } else { (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release }
+    WindowsLocale = if ($IsLinux) { "$([cultureinfo]::CurrentCulture.Name) ($([cultureinfo]::CurrentCulture.DisplayName))" } else { ((((Get-WinSystemLocale).Name).Tostring())+' ('+(((Get-WinSystemLocale).DisplayName).Tostring())+')') }
     WindowsVersion = $osInfo.Caption
     Architecture = $osInfo.OSArchitecture
     TempFolder = '.\Temp'
@@ -354,4 +366,14 @@ $Script:ExternalProgramSettings = [PSCustomObject]@{
     HSTImagerPath = '.\Programs\HSTImager\hst.imager.exe'
     HSTAmigaPath =  '.\Programs\HSTAmiga\Hst.amiga.exe'
     CapCLIPath = '.\Programs\Capitoline\Capitoline'
+}
+
+if ($IsLinux) {
+    # Linux: wrappers in Linux/bin pick the system tools (7z, unar, unadf) and the Linux builds
+    # of HST Imager / HST Amiga that emu68imager.sh downloads into Programs/Linux.
+    $Script:ExternalProgramSettings.UnADFFilePath = './Linux/bin/unadf'
+    $Script:ExternalProgramSettings.SevenZipFilePath = './Linux/bin/7z'
+    $Script:ExternalProgramSettings.UnlzxFilePath = './Linux/bin/unlzx'
+    $Script:ExternalProgramSettings.HSTImagerPath = './Programs/Linux/HSTImager/hst.imager'
+    $Script:ExternalProgramSettings.HSTAmigaPath = './Programs/Linux/HSTAmiga/hst.amiga'
 }
