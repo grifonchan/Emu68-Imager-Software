@@ -43,8 +43,10 @@
   </Style>
 
   <Style Selector="ComboBox">
-    <Setter Property="MinHeight" Value="0" />
-    <Setter Property="Padding" Value="4,0,0,0" />
+    <!-- tall enough for the selected text on every desktop (font sizes and scaling vary) -->
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="6,2,0,2" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="FontSize" Value="11" />
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Background" Value="#FFEAEAEA" />

@@ -231,12 +231,76 @@ if ($IsLinux) {
         }
     }
 
+    function Select-LinuxPath {
+        # File and folder pickers. The desktop's own dialog (kdialog on KDE, zenity elsewhere)
+        # is used when installed; otherwise Avalonia's picker. A failing picker shows its error
+        # instead of closing the imager.
+        param (
+            [ValidateSet('Folder', 'Open', 'Save')] [string] $Mode,
+            [string] $Title,
+            [string] $Start,
+            [string] $FilterName,
+            [string] $Pattern,          # e.g. '*.e68' or '*.vhd *.img'
+            [string] $DefaultExtension  # e.g. 'e68'
+        )
+
+        if ($Start -and -not (Test-Path -LiteralPath $Start)) { $Start = $null }
+        if (-not $Start) { $Start = [Environment]::GetFolderPath('UserProfile') }
+        $Start = $Start.TrimEnd('/')
+        if (-not $Start) { $Start = '/' }
+
+        $isKde = "$env:XDG_CURRENT_DESKTOP" -match 'KDE'
+        $tool = if ($isKde -and (Get-Command kdialog -ErrorAction SilentlyContinue)) { 'kdialog' }
+                elseif (Get-Command zenity -ErrorAction SilentlyContinue) { 'zenity' }
+                elseif (Get-Command kdialog -ErrorAction SilentlyContinue) { 'kdialog' }
+                else { $null }
+
+        $result = $null
+        if ($tool -eq 'kdialog') {
+            $filter = if ($Pattern) { "$Pattern|$FilterName" } else { '' }
+            $args = switch ($Mode) {
+                'Folder' { @('--title', $Title, '--getexistingdirectory', "$Start/") }
+                'Open'   { @('--title', $Title, '--getopenfilename', "$Start/", $filter) }
+                'Save'   { @('--title', $Title, '--getsavefilename', "$Start/", $filter) }
+            }
+            $result = (& kdialog @args 2>$null | Select-Object -First 1)
+        }
+        elseif ($tool -eq 'zenity') {
+            $args = @('--file-selection', "--title=$Title", "--filename=$Start/")
+            if ($Mode -eq 'Folder') { $args += '--directory' }
+            if ($Mode -eq 'Save') { $args += @('--save', '--confirm-overwrite') }
+            if ($Pattern) { $args += "--file-filter=$FilterName | $Pattern"; $args += '--file-filter=All files | *' }
+            $result = (& zenity @args 2>$null | Select-Object -First 1)
+        }
+        else {
+            try {
+                $filter = if ($Pattern) { "$FilterName|$($Pattern -replace ' ', ';')" } else { '' }
+                $result = switch ($Mode) {
+                    'Folder' { [Emu68Imager.AvaloniaHost.UiHost]::PickFolder($Title, $Start) }
+                    'Open'   { [Emu68Imager.AvaloniaHost.UiHost]::OpenFile($Title, $Start, $filter) }
+                    'Save'   { [Emu68Imager.AvaloniaHost.UiHost]::SaveFile($Title, $Start, $filter, $DefaultExtension, '') }
+                }
+            }
+            catch {
+                $msg = $_.Exception.GetBaseException().Message
+                Write-WarningMessage -Message "File dialog failed: $msg"
+                $null = [Emu68Imager.AvaloniaHost.UiHost]::MessageBox("The file dialog could not be opened ($msg).`n`nInstall 'zenity' (or 'kdialog' on KDE) and try again.", 'File dialog', 'OK', 'Error')
+                $result = $null
+            }
+        }
+
+        if ([string]::IsNullOrWhiteSpace($result)) { return }
+        $result = $result.Trim()
+        if ($Mode -eq 'Save' -and $DefaultExtension -and -not [System.IO.Path]::HasExtension($result)) {
+            $result = "$result.$DefaultExtension"
+        }
+        return $result
+    }
+
     function Get-FolderPath {
         param ($InitialDirectory, $RootFolder, $Message, [switch]$ShowNewFolderButton)
         $Script:GUICurrentStatus.FileBoxOpen = $true
-        try {
-            return [Emu68Imager.AvaloniaHost.UiHost]::PickFolder("$Message", "$InitialDirectory")
-        }
+        try { return (Select-LinuxPath -Mode Folder -Title "$Message" -Start "$InitialDirectory") }
         finally { $Script:GUICurrentStatus.FileBoxOpen = $false }
     }
 
@@ -244,8 +308,7 @@ if ($IsLinux) {
         $Script:GUICurrentStatus.FileBoxOpen = $true
         try {
             $start = [System.IO.Path]::GetFullPath($Script:Settings.DefaultSettingsLocation)
-            $path = [Emu68Imager.AvaloniaHost.UiHost]::SaveFile('Save your Settings File', $start, 'Emu68 Imager Settings Files (.e68)|*.e68', 'e68', '')
-            if ($path) { return $path }
+            return (Select-LinuxPath -Mode Save -Title 'Save your Settings File' -Start $start -FilterName 'Emu68 Imager Settings Files' -Pattern '*.e68' -DefaultExtension 'e68')
         }
         finally { $Script:GUICurrentStatus.FileBoxOpen = $false }
     }
@@ -255,8 +318,7 @@ if ($IsLinux) {
         $Script:GUICurrentStatus.FileBoxOpen = $true
         try {
             $start = [System.IO.Path]::GetFullPath($Script:Settings.DefaultSettingsLocation)
-            $path = [Emu68Imager.AvaloniaHost.UiHost]::OpenFile('Load your Settings File', $start, 'Emu68 Imager Settings Files (.e68)|*.e68')
-            if ($path) { return $path }
+            return (Select-LinuxPath -Mode Open -Title 'Load your Settings File' -Start $start -FilterName 'Emu68 Imager Settings Files' -Pattern '*.e68')
         }
         finally { $Script:GUICurrentStatus.FileBoxOpen = $false }
     }
@@ -265,27 +327,9 @@ if ($IsLinux) {
         $Script:GUICurrentStatus.FileBoxOpen = $true
         try {
             $start = [System.IO.Path]::GetFullPath($Script:Settings.DefaultOutputImageLocation)
-            $path = [Emu68Imager.AvaloniaHost.UiHost]::SaveFile('Save Image File', $start, 'Image Virtual File (.vhd)|*.vhd|Image files (.img)|*.img', 'vhd', '')
-            if ($path) { return $path }
+            return (Select-LinuxPath -Mode Save -Title 'Save Image File' -Start $start -FilterName 'Image files' -Pattern '*.vhd *.img' -DefaultExtension 'vhd')
         }
         finally { $Script:GUICurrentStatus.FileBoxOpen = $false }
-    }
-
-    # ------------------------------------------------------ connection test
-
-    function Test-Connection {
-        # Ping (ICMP) is often unavailable to normal users and blocked by networks on Linux;
-        # the server check only needs to know whether HTTPS works, so test TCP port 443.
-        [CmdletBinding()]
-        param (
-            [Parameter(Position = 0)] [string[]] $TargetName,
-            [int] $Count = 1,
-            [switch] $Quiet,
-            [int] $TcpPort = 443
-        )
-        foreach ($t in $TargetName) {
-            Microsoft.PowerShell.Management\Test-Connection -TargetName $t -TcpPort $TcpPort -TimeoutSeconds 5 -Quiet:$Quiet
-        }
     }
 
     # ------------------------------------------------------- browser links
