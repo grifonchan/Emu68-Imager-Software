@@ -12,6 +12,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -82,12 +84,46 @@ namespace Emu68Imager.AvaloniaHost
             timer.Start();
         }
 
+        static string Describe(IInputElement e)
+        {
+            if (e is not StyledElement se) return e?.ToString() ?? "(nothing)";
+            var chain = new System.Text.StringBuilder();
+            StyledElement cur = se;
+            for (int i = 0; cur != null && i < 6; i++, cur = cur.Parent as StyledElement)
+                chain.Append($"{cur.GetType().Name}#{cur.Name} < ");
+            return chain.ToString();
+        }
+
         static void Run(Window window, string title, string step)
         {
             Log($"[{title}] {step}");
             if (step == "wait") return;
             if (step == "shot") { Shot(window, title); return; }
             if (step == "close") { Shot(window, title + "_final"); window.Close(); return; }
+            if (step.StartsWith("xclick:"))
+            {
+                // real mouse click through the X server (xdotool), to test hit testing
+                var name = step[7..];
+                if (UiHost.FindByName(window, name) is Control c)
+                {
+                    var local = c is ToggleButton ? new Avalonia.Point(8, c.Bounds.Height / 2) : new Avalonia.Point(c.Bounds.Width / 2, c.Bounds.Height / 2);
+                    var p = c.PointToScreen(local);
+                    Log($"xclick {name} at {p.X},{p.Y} (visible={c.IsEffectivelyVisible}, enabled={c.IsEffectivelyEnabled}, hit={c.IsHitTestVisible})");
+                    var hit = window.InputHitTest(c.TranslatePoint(local, window) ?? default);
+                    Log($"  element under the pointer: {Describe(hit)}");
+                    var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y} click 1") { UseShellExecute = false };
+                    System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
+                }
+                else Log($"control '{name}' not found");
+                return;
+            }
+            if (step.StartsWith("state:"))
+            {
+                var name = step[6..];
+                var c = UiHost.FindByName(window, name);
+                Log(c is ToggleButton t ? $"{name}.IsChecked = {t.IsChecked}" : $"{name} = {c}");
+                return;
+            }
             if (step.StartsWith("click:"))
             {
                 var name = step[6..];
