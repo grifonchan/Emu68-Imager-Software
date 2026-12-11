@@ -26,6 +26,7 @@ namespace Emu68Imager.AvaloniaHost
         static string Dir => Environment.GetEnvironmentVariable("EMU68IMAGER_AUTOTEST_DIR");
         static int _counter;
         static Dictionary<string, Queue<string>> _steps;
+        static string _stepsSource;
 
         public static bool Enabled => !string.IsNullOrEmpty(Dir);
 
@@ -33,9 +34,10 @@ namespace Emu68Imager.AvaloniaHost
         {
             get
             {
-                if (_steps != null) return _steps;
-                _steps = new Dictionary<string, Queue<string>>(StringComparer.OrdinalIgnoreCase);
                 var raw = Environment.GetEnvironmentVariable("EMU68IMAGER_AUTOTEST_STEPS") ?? string.Empty;
+                if (_steps != null && raw == _stepsSource) return _steps;
+                _stepsSource = raw;
+                _steps = new Dictionary<string, Queue<string>>(StringComparer.OrdinalIgnoreCase);
                 foreach (var part in raw.Split(';', StringSplitOptions.RemoveEmptyEntries))
                 {
                     var eq = part.IndexOf('=');
@@ -117,6 +119,17 @@ namespace Emu68Imager.AvaloniaHost
                     System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
                 }
                 else Log($"control '{name}' not found");
+                return;
+            }
+            if (step.StartsWith("xclickat:"))
+            {
+                // real mouse click at window coordinates "x:y"
+                var parts = step[9..].Split(':');
+                var local = new Avalonia.Point(double.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+                var p = window.PointToScreen(local);
+                Log($"xclickat {local} -> screen {p.X},{p.Y}; under pointer: {Describe(window.InputHitTest(local))}");
+                var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y} click 1") { UseShellExecute = false };
+                System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
                 return;
             }
             if (step.StartsWith("state:"))
