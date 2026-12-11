@@ -50,7 +50,7 @@ jobs:
         timeout-minutes: 20
         env:
           EMU68IMAGER_AUTOTEST_DIR: ${{ runner.temp }}/shots/e2e
-          EMU68IMAGER_AUTOTEST_STEPS: "Disclaimer and Start Mode=wait,shot,click:Button_Acknowledge_Advanced;Emu68 Imager=wait,wait,state:DeleteFiles_CheckBox,xclick:DeleteFiles_CheckBox,wait,state:DeleteFiles_CheckBox,xclick:LowSpeed_CheckBox,wait,state:LowSpeed_CheckBox,xclick:MUIVersion_50,wait,state:MUIVersion_50,shot,click:Button_SetupDisk,wait,shot,click:Button_PackageSelection,wait,wait,shot,click:Button_StartPage,wait,shot,close"
+          EMU68IMAGER_AUTOTEST_STEPS: "Disclaimer and Start Mode=wait,shot,click:Button_Acknowledge_Advanced;Emu68 Imager=wait,wait,state:DeleteFiles_CheckBox,xclick:DeleteFiles_CheckBox,wait,state:DeleteFiles_CheckBox,click:Button_SetupDisk,wait,shot,click:Button_StartPage,wait,xclick:DeleteFiles_CheckBox,wait,state:DeleteFiles_CheckBox,xclick:LowSpeed_CheckBox,wait,state:LowSpeed_CheckBox,xclick:MUIVersion_50,wait,state:MUIVersion_50,shot,click:Button_PackageSelection,wait,wait,shot,click:Button_StartPage,wait,xclick:LowSpeed_CheckBox,wait,state:LowSpeed_CheckBox,shot,close"
           GH_API_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$EMU68IMAGER_AUTOTEST_DIR"
