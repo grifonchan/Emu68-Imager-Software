@@ -59,9 +59,10 @@
   </Style>
 
   <!-- Fluent check boxes / radio buttons assume 32px rows; the layouts use ~20px. -->
-  <Style Selector="CheckBox /template/ Grid[Height=32], RadioButton /template/ Grid[Height=32]">
+  <!-- (the selector must not test a property its own setters change, or styling loops) -->
+  <Style Selector="CheckBox /template/ Grid[VerticalAlignment=Top], RadioButton /template/ Grid[VerticalAlignment=Top]">
     <Setter Property="Height" Value="NaN" />
-    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,2,0,0" />
   </Style>
   <Style Selector="CheckBox /template/ Border#NormalRectangle">
     <Setter Property="Width" Value="14" />
