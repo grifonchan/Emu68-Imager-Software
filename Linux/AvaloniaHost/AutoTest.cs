@@ -90,17 +90,6 @@ namespace Emu68Imager.AvaloniaHost
             timer.Start();
         }
 
-        sealed class RawObserver : IObserver<Avalonia.Input.Raw.RawInputEventArgs>
-        {
-            public void OnCompleted() { }
-            public void OnError(Exception error) { }
-            public void OnNext(Avalonia.Input.Raw.RawInputEventArgs e)
-            {
-                if (e is Avalonia.Input.Raw.RawPointerEventArgs p && p.Type != Avalonia.Input.Raw.RawPointerEventType.Move)
-                    Log($"  raw {p.Type} t={p.Timestamp} root={(p.Root as Window)?.Title} pos={p.Position} device={p.Device?.GetType().Name}");
-            }
-        }
-
         static string Describe(IInputElement e)
         {
             if (e is not StyledElement se) return e?.ToString() ?? "(nothing)";
@@ -135,12 +124,11 @@ namespace Emu68Imager.AvaloniaHost
                         _watched.Add(tb);
                         tb.IsCheckedChanged += (_, _) => Log($"  {name} IsCheckedChanged -> {tb.IsChecked}\n{Environment.StackTrace.Split('\n').Take(25).Aggregate((a, b) => a + "\n" + b)}");
                     }
-                    void Pressed(object sender, PointerPressedEventArgs e) => Log($"  pressed: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
-                    void Released(object sender, PointerReleasedEventArgs e) => Log($"  released: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
-                    window.AddHandler(InputElement.PointerPressedEvent, Pressed, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
-                    window.AddHandler(InputElement.PointerReleasedEvent, Released, Avalonia.Interactivity.RoutingStrategies.Bubble, true);
+                    void Pressed(object sender, PointerPressedEventArgs e) => Log($"  pressed t={e.Timestamp} clicks={e.ClickCount}: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
+                    void Released(object sender, PointerReleasedEventArgs e) => Log($"  released t={e.Timestamp}: source {Describe(e.Source as IInputElement)}, captured {Describe(e.Pointer.Captured)}, handled {e.Handled}");
+                    window.AddHandler(InputElement.PointerPressedEvent, Pressed, Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+                    window.AddHandler(InputElement.PointerReleasedEvent, Released, Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
                     Log($"  modal depth {UiHost.ModalDepth}, main loop depth {UiHost.LoopDepth}");
-                    using (Avalonia.Input.InputManager.Instance?.Process.Subscribe(new RawObserver()))
                     {
                         var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y} click 1") { UseShellExecute = false };
                         System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
