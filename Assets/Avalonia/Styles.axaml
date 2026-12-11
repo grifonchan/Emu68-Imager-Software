@@ -101,7 +101,7 @@
   </Style>
 
   <!-- WPF Visibility="Hidden": invisible but still taking its place in the layout -->
-  <Style Selector=".wpfhidden">
+  <Style Selector="Control.wpfhidden">
     <Setter Property="Opacity" Value="0" />
     <Setter Property="IsHitTestVisible" Value="False" />
   </Style>
