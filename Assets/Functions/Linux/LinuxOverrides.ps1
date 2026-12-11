@@ -271,6 +271,23 @@ if ($IsLinux) {
         finally { $Script:GUICurrentStatus.FileBoxOpen = $false }
     }
 
+    # ------------------------------------------------------ connection test
+
+    function Test-Connection {
+        # Ping (ICMP) is often unavailable to normal users and blocked by networks on Linux;
+        # the server check only needs to know whether HTTPS works, so test TCP port 443.
+        [CmdletBinding()]
+        param (
+            [Parameter(Position = 0)] [string[]] $TargetName,
+            [int] $Count = 1,
+            [switch] $Quiet,
+            [int] $TcpPort = 443
+        )
+        foreach ($t in $TargetName) {
+            Microsoft.PowerShell.Management\Test-Connection -TargetName $t -TcpPort $TcpPort -TimeoutSeconds 5 -Quiet:$Quiet
+        }
+    }
+
     # ------------------------------------------------------- browser links
 
     function Start-Process {

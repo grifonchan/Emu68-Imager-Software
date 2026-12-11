@@ -108,6 +108,7 @@ function Register-AvaloniaWpfShims {
     & $Add 'Avalonia.Controls.Control' ScriptMethod 'AddChild' {
         param($child)
         if ($this -is [Avalonia.Controls.Panel]) { $this.Children.Add($child) }
+        elseif ($this -is [Avalonia.Controls.ItemsControl]) { $null = $this.Items.Add($child) }
         elseif ($this -is [Avalonia.Controls.ContentControl]) { $this.Content = $child }
         elseif ($this -is [Avalonia.Controls.Decorator]) { $this.Child = $child }
         else { throw "AddChild not supported on $($this.GetType().FullName)" }
