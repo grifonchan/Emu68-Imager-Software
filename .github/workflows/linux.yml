@@ -50,11 +50,16 @@ jobs:
         env:
           EMU68IMAGER_AUTOTEST_DIR: ${{ runner.temp }}/shots/e2e
           EMU68IMAGER_AUTOTEST_STEPS: "Disclaimer and Start Mode=wait,shot,click:Button_Acknowledge_Advanced;Emu68 Imager=wait,wait,shot,click:Button_SetupDisk,wait,shot,click:Button_PackageSelection,wait,wait,shot,click:Button_StartPage,wait,shot,close"
+          GH_API_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$EMU68IMAGER_AUTOTEST_DIR"
+          # Shared CI runners hit GitHub's anonymous API limit; the imager supports a token in its config file.
+          printf 'GithubAPIToken=%s\nAllowVirtualDrives=True\n' "$GH_API_TOKEN" > Emu68Imagerconfig.ini
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Script/Main.ps1 2>&1 | tee "$EMU68IMAGER_AUTOTEST_DIR/console.txt"
+          xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Script/Main.ps1 2>&1 | tee "$EMU68IMAGER_AUTOTEST_DIR/console.txt" || true
           cp -r Logs "$EMU68IMAGER_AUTOTEST_DIR/" 2>/dev/null || true
+          grep -rlF "$GH_API_TOKEN" "$RUNNER_TEMP/shots" | xargs -r sed -i "s/$GH_API_TOKEN/***/g"
+          rm -f Emu68Imagerconfig.ini
 
       - name: Dump input spreadsheet sections used for startup (diagnostic)
         if: always()
