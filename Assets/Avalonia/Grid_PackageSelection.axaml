@@ -48,8 +48,13 @@
                </TextBlock>
             <DataGrid Name="Datagrid_Packages" HorizontalAlignment="Left" AutoGenerateColumns="False" Margin="20,50,0,25" VerticalAlignment="Bottom" HorizontalScrollBarVisibility="Auto" GridLinesVisibility="None" HorizontalGridLinesBrush="#FF505050" VerticalGridLinesBrush="#FF505050" Height="520">
                 <DataGrid.Columns>
-                    <DataGridCheckBoxColumn Header="Select Package for Installation" Binding="{Binding [PackageNameUserSelected]}" Width="100">
-                           </DataGridCheckBoxColumn>
+                    <DataGridTemplateColumn Header="Select Package for Installation" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox Classes="gridcheck" HorizontalAlignment="Center" IsChecked="{Binding [PackageNameUserSelected], Mode=TwoWay}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Name of Package" Binding="{Binding [PackageNameFriendlyName], Mode=OneWay}" Width="165" />
                     <DataGridTextColumn Header="Package Type" Binding="{Binding [PackageNameGroup], Mode=OneWay}" Width="140" />
                     <DataGridTextColumn Header="PackageNameDefaultInstall" Binding="{Binding [PackageNameDefaultInstall], Mode=OneWay}" IsVisible="False" />

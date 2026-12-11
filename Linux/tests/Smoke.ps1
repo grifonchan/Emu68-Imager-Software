@@ -131,24 +131,24 @@ try {
     Get-GUIADFKickstartReport -Title 'ADFs to be used' -Text 'The following ADFs will be used:' -DatatoPopulate $adfRows -WindowWidth 800 -WindowHeight 350 -DataGridWidth 670 -DataGridHeight 200 -GridLinesVisibility 'None' -FieldsSorted ('Status','ADF Name','Path')
     Pass 'report windows shown'
 
-    # one click on a DataGrid check box (Select Packages) must tick it
+    # one click on a check box in the Select Packages grid must tick it and run the script's handler
     $pkg = [System.Data.DataTable]::new()
-    $null = $pkg.Columns.Add('PackageNameUserSelected', [bool]); $null = $pkg.Columns.Add('PackageName', [string])
-    $null = $pkg.Rows.Add($false, 'MUI'); $null = $pkg.Rows.Add($true, 'WHDLoad')
-    $gw = [Avalonia.Controls.Window]::new(); $gw.Title = 'GridClickTest'; $gw.Width = 400; $gw.Height = 200
-    $gw.WindowStartupLocation = 'CenterScreen'
-    $dg = [Avalonia.Controls.DataGrid]::new()
-    $col = [Avalonia.Controls.DataGridCheckBoxColumn]::new(); $col.Header = 'Sel'; $col.Width = [Avalonia.Controls.DataGridLength]::new(60)
-    $col.Binding = [Avalonia.Data.Binding]::new('[PackageNameUserSelected]')
-    $dg.Columns.Add($col)
-    $col2 = [Avalonia.Controls.DataGridTextColumn]::new(); $col2.Header = 'Name'; $col2.Binding = [Avalonia.Data.Binding]::new('[PackageName]'); $dg.Columns.Add($col2)
-    $gw.Content = $dg
-    $dg.ItemsSource = $pkg.DefaultView
-    $env:EMU68IMAGER_AUTOTEST_STEPS = 'GridClickTest=wait,xclickat:30:29,wait,shot,xclickat:30:51,wait,shot,close'
+    foreach ($c in 'PackageNameUserSelected','PackageNameDefaultInstall') { $null = $pkg.Columns.Add($c, [bool]) }
+    foreach ($c in 'PackageName','PackageNameFriendlyName','PackageNameGroup','PackageType') { $null = $pkg.Columns.Add($c, [string]) }
+    $null = $pkg.Rows.Add($false, $false, 'MUI', 'MUI 3.8', 'GUI', 'Package')
+    $null = $pkg.Rows.Add($true, $true, 'WHDLoad', 'WHDLoad', 'Games', 'Package')
+    $grid = Get-XAML -WPFPrefix 'TPKG_' -XMLFile '.\Assets\WPF\Grid_PackageSelection.xaml' -AddWPFVariables
+    $gw = [Avalonia.Controls.Window]::new(); $gw.Title = 'GridClickTest'; $gw.Width = 1400; $gw.Height = 1000
+    $gw.Content = $grid
+    $TPKG_Datagrid_Packages.ItemsSource = $pkg.DefaultView
+    $Script:PreparingHits = 0
+    $TPKG_Datagrid_Packages.add_PreparingCellForEdit({ $Script:PreparingHits++ })
+    $env:EMU68IMAGER_AUTOTEST_STEPS = 'GridClickTest=wait,xclickgrid:Datagrid_Packages:0:0,wait,xclickgrid:Datagrid_Packages:1:0,wait,shot,close'
     $null = $gw.ShowDialog()
     Remove-Item Env:EMU68IMAGER_AUTOTEST_STEPS
-    if ($pkg.Rows[0].PackageNameUserSelected -ne $true -or $pkg.Rows[1].PackageNameUserSelected -ne $false) { Fail "DataGrid check boxes not toggled by one click each (values: $($pkg.Rows[0].PackageNameUserSelected), $($pkg.Rows[1].PackageNameUserSelected))" }
-    else { Pass 'DataGrid check box ticks with one click' }
+    if ($pkg.Rows[0].PackageNameUserSelected -ne $true -or $pkg.Rows[1].PackageNameUserSelected -ne $false) { Fail "package check boxes not toggled by one click each (values: $($pkg.Rows[0].PackageNameUserSelected), $($pkg.Rows[1].PackageNameUserSelected))" }
+    elseif ($Script:PreparingHits -lt 2) { Fail "PreparingCellForEdit handler ran $Script:PreparingHits times" }
+    else { Pass 'package check boxes tick with one click' }
 
     # many candidate files: parent folder below the limit, sub folders above it
     $romDir = Join-Path ([System.IO.Path]::GetTempPath()) 'emu68-many-roms'

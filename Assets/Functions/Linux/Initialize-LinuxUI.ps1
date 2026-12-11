@@ -219,6 +219,9 @@ function Register-AvaloniaWpfShims {
     & $Add 'Avalonia.Controls.ComboBox' ScriptMethod 'add_SelectionChanged' {
         param($h) [Emu68Imager.AvaloniaHost.EventShims]::AddSelectionChangedDeferred($this, $h)
     }
+    & $Add 'Avalonia.Controls.DataGrid' ScriptMethod 'add_PreparingCellForEdit' {
+        param($h) [Emu68Imager.AvaloniaHost.EventShims]::AddPreparingCellForEdit($this, $h)
+    }
     & $Add 'Avalonia.Controls.DataGrid' ScriptMethod 'add_SelectedCellsChanged' {
         param($h) [Emu68Imager.AvaloniaHost.EventShims]::AddSelectedCellsChanged($this, $h)
     }

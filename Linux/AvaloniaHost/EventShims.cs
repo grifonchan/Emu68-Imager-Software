@@ -111,6 +111,24 @@ namespace Emu68Imager.AvaloniaHost
 
         // ------------------------------------------------------------- datagrid
 
+        /// <summary>
+        /// PreparingCellForEdit, also raised when one of the grid's check boxes (template columns
+        /// made by wpf2avalonia from WPF check box columns) is clicked; its row becomes the
+        /// selected item first, as in WPF where the click selects the row.
+        /// </summary>
+        public static void AddPreparingCellForEdit(DataGrid grid, EventHandler<EventArgs> handler)
+        {
+            grid.PreparingCellForEdit += (s, e) => handler(s, e);
+            grid.AddHandler(Button.ClickEvent, (s, e) =>
+            {
+                if (e.Source is CheckBox box && box.Classes.Contains("gridcheck"))
+                {
+                    grid.SelectedItem = box.DataContext;
+                    handler(grid, EventArgs.Empty);
+                }
+            }, RoutingStrategies.Bubble, handledEventsToo: true);
+        }
+
         public static void AddSelectedCellsChanged(DataGrid grid, EventHandler<SelectionChangedEventArgs> handler)
         {
             grid.SelectionChanged += handler;

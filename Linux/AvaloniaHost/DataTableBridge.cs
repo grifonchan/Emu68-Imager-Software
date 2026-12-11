@@ -148,42 +148,9 @@ namespace Emu68Imager.AvaloniaHost
                 }
             }
 
-            EnableSingleClickCheckBoxes(grid);
-
             var items = new DataViewCollection(view);
             grid.ItemsSource = items;
             return items;
-        }
-
-        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DataGrid, object> _singleClick = new();
-
-        /// <summary>
-        /// Avalonia's DataGrid needs a first click to select the cell and a second one to tick a
-        /// check box; WPF users expect one click. Start editing on the first click, which also
-        /// raises PreparingCellForEdit as the scripts expect, and let the click toggle the box.
-        /// </summary>
-        static void EnableSingleClickCheckBoxes(DataGrid grid)
-        {
-            if (_singleClick.TryGetValue(grid, out _)) return;
-            _singleClick.Add(grid, new object());
-            grid.CellPointerPressed += (_, e) =>
-            {
-                if (e.Column is not DataGridCheckBoxColumn column || column.IsReadOnly || grid.IsReadOnly) return;
-                if (!e.PointerPressedEventArgs.GetCurrentPoint(grid).Properties.IsLeftButtonPressed) return;
-                if (e.Row.DataContext is not RowItem item || column.Binding is not Binding binding) return;
-                var path = binding.Path?.Trim() ?? string.Empty;
-                if (!(path.StartsWith("[") && path.EndsWith("]"))) return;
-                var name = path[1..^1];
-
-                grid.SelectedItem = item;
-                grid.CurrentColumn = column;
-                // raises PreparingCellForEdit, which the scripts listen to
-                grid.BeginEdit();
-                var current = item[name] is bool b && b;
-                item[name] = !current;
-                grid.CommitEdit(DataGridEditingUnit.Row, true);
-                e.PointerPressedEventArgs.Handled = true;
-            };
         }
     }
 }

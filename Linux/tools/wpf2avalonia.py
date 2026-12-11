@@ -199,10 +199,29 @@ class Converter:
         container.tail = el.tail
         return container
 
+    def convert_checkbox_column(self, el):
+        """Editable DataGridCheckBoxColumn -> template column holding a real CheckBox.
+        Avalonia's check box column needs one click to select the cell and another to tick it;
+        a plain CheckBox ticks on the first click like WPF users expect."""
+        attrs = self.convert_attrs(el, "DataGridCheckBoxColumn")
+        binding = attrs.pop("Binding")
+        attrs.pop("IsReadOnly", None)
+        col = ET.Element(f"{{{AV_NS}}}DataGridTemplateColumn", attrs)
+        tmpl = ET.SubElement(col, f"{{{AV_NS}}}DataGridTemplateColumn.CellTemplate")
+        dt = ET.SubElement(tmpl, f"{{{AV_NS}}}DataTemplate")
+        cb = ET.SubElement(dt, f"{{{AV_NS}}}CheckBox")
+        cb.set("Classes", "gridcheck")
+        cb.set("HorizontalAlignment", "Center")
+        cb.set("IsChecked", binding.rstrip("}") + ", Mode=TwoWay}" if "Mode=" not in binding else binding)
+        col.tail = el.tail
+        return col
+
     def convert(self, el, parent_tag=None):
         tag = local(el.tag)
         if tag in DROP_ELEMENTS:
             return None
+        if tag == "DataGridCheckBoxColumn" and "Mode=OneWay" not in el.attrib.get("Binding", "") and el.attrib.get("Binding"):
+            return self.convert_checkbox_column(el)
         if tag == "Hyperlink":
             return self.convert_hyperlink(el)
 

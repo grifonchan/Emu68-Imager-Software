@@ -132,6 +132,33 @@ namespace Emu68Imager.AvaloniaHost
                 System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
                 return;
             }
+            if (step.StartsWith("xclickgrid:"))
+            {
+                // real mouse click on a DataGrid cell: "xclickgrid:GridName:row:column"
+                var parts = step[11..].Split(':');
+                if (UiHost.FindByName(window, parts[0]) is DataGrid grid)
+                {
+                    int row = int.Parse(parts[1]), col = int.Parse(parts[2]);
+                    var rows = grid.GetVisualDescendants().OfType<DataGridRow>().OrderBy(r => r.Bounds.Y).ToList();
+                    if (row < rows.Count)
+                    {
+                        var cells = rows[row].GetVisualDescendants().OfType<DataGridCell>().Where(c => c.IsVisible).OrderBy(c => c.Bounds.X).ToList();
+                        if (col < cells.Count)
+                        {
+                            var cell = cells[col];
+                            var centre = new Avalonia.Point(cell.Bounds.Width / 2, cell.Bounds.Height / 2);
+                            var p = cell.PointToScreen(centre);
+                            Log($"xclickgrid {parts[0]} row {row} col {col} -> {p.X},{p.Y}; under pointer: {Describe(window.InputHitTest(cell.TranslatePoint(centre, window) ?? default))}");
+                            var psi = new System.Diagnostics.ProcessStartInfo("xdotool", $"mousemove --sync {p.X} {p.Y} click 1") { UseShellExecute = false };
+                            System.Diagnostics.Process.Start(psi)?.WaitForExit(5000);
+                            return;
+                        }
+                    }
+                    Log($"cell {row},{col} not found ({rows.Count} rows)");
+                }
+                else Log($"grid '{parts[0]}' not found");
+                return;
+            }
             if (step.StartsWith("state:"))
             {
                 var name = step[6..];
