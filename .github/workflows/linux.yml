@@ -56,7 +56,7 @@ jobs:
           # Shared CI runners hit GitHub's anonymous API limit; the imager supports a token in its config file.
           printf 'GithubAPIToken=%s\nAllowVirtualDrives=True\n' "$GH_API_TOKEN" > Emu68Imagerconfig.ini
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Script/Main.ps1 2>&1 | tee "$EMU68IMAGER_AUTOTEST_DIR/console.txt" || true
+          timeout -k 10 480 xvfb-run -a -s "-screen 0 1600x1100x24" pwsh -NoProfile -File Script/Main.ps1 2>&1 | tee "$EMU68IMAGER_AUTOTEST_DIR/console.txt" || true
           cp -r Logs "$EMU68IMAGER_AUTOTEST_DIR/" 2>/dev/null || true
           grep -rlF "$GH_API_TOKEN" "$RUNNER_TEMP/shots" | xargs -r sed -i "s/$GH_API_TOKEN/***/g"
           rm -f Emu68Imagerconfig.ini
