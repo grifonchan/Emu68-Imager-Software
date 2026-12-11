@@ -88,8 +88,25 @@ namespace Emu68Imager.AvaloniaHost
         /// </summary>
         public static void AddSelectionChangedDeferred(SelectingItemsControl control, EventHandler<SelectionChangedEventArgs> handler)
         {
+            bool running = false, pending = false;
             control.SelectionChanged += (s, e) =>
-                Avalonia.Threading.Dispatcher.UIThread.Post(() => handler(s, e), Avalonia.Threading.DispatcherPriority.Send);
+            {
+                // Changes the handler itself makes to this list (clearing and refilling it) do not
+                // call it again, and several changes in a row call it once.
+                if (running || pending) return;
+                pending = true;
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    pending = false;
+                    running = true;
+                    try { handler(s, e); }
+                    finally
+                    {
+                        // events raised by the handler's own changes are still queued: let them pass first
+                        Avalonia.Threading.Dispatcher.UIThread.Post(() => running = false, Avalonia.Threading.DispatcherPriority.Background);
+                    }
+                }, Avalonia.Threading.DispatcherPriority.Normal);
+            };
         }
 
         // ------------------------------------------------------------- datagrid
