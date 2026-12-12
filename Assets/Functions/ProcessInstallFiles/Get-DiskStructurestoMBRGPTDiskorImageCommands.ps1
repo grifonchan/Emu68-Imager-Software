@@ -141,6 +141,7 @@ function Get-DiskStructurestoMBRGPTDiskorImageCommands {
                             DeviceName = $($RDBPartition.Partition.DeviceName)
                             VolumeName = $($RDBPartition.Partition.VolumeName)
                             DefaultWorkbenchPartition = $($RDBPartition.Partition.DefaultAmigaWorkbenchPartition)
+                            PartitionSizeBytes = [int64]$RDBPartition.Partition.PartitionSizeBytes
                         }               
                            $DosTypetoUse = $RDBPartition.Partition.DosType.replace('\','')
                            $MasktoUse = $RDBPartition.Partition.mask
