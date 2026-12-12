@@ -141,6 +141,18 @@ function Register-AvaloniaWpfShims {
         $null = $this.SetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty, $v)
     }
 
+    # --- ComboBox.Text: in WPF a non-editable combo's Text is the selected item's text
+    #     (Avalonia keeps Text only for editable combos and leaves it empty otherwise).
+    & $Add 'Avalonia.Controls.ComboBox' ScriptProperty 'Text' {
+        $item = $this.GetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty)
+        if ($null -eq $item) { '' }
+        elseif ($item -is [Avalonia.Controls.ContentControl]) { "$($item.Content)" }
+        else { "$item" }
+    } {
+        param($v)
+        if ($this.Items.Contains($v)) { $null = $this.SetValue([Avalonia.Controls.Primitives.SelectingItemsControl]::SelectedItemProperty, $v) }
+    }
+
     # --- Resources: the scripts read brushes as $window.Resources.Name. PowerShell cannot do that
     #     on Avalonia's dictionary (generic only), so hand them a hashtable with the same entries.
     $ResourcesProperty = [Avalonia.StyledElement].GetProperty('Resources')

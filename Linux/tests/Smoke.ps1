@@ -154,6 +154,14 @@ try {
     elseif ($Script:PreparingHits -lt 2) { Fail "PreparingCellForEdit handler ran $Script:PreparingHits times" }
     else { Pass 'package check boxes tick with one click' }
 
+    # Add Partition: accepting the proposed size (the maximum) with OK must return it
+    $env:EMU68IMAGER_AUTOTEST_STEPS = 'Add Partition=wait,shot,click:OK_Button,wait,shot,close'
+    $maxBytes = [int64]42123456789
+    $newSize = Get-NewPartitionSize -DefaultScale 'GiB' -MaximumSizeBytes $maxBytes -MinimumSizeBytes (10MB)
+    Remove-Item Env:EMU68IMAGER_AUTOTEST_STEPS
+    if (-not $newSize -or $newSize -gt $maxBytes -or $newSize -lt ($maxBytes - 20MB)) { Fail "Add Partition with the proposed maximum size returned '$newSize'" }
+    else { Pass "Add Partition accepts the proposed size ($newSize bytes)" }
+
     # many candidate files: parent folder below the limit, sub folders above it
     $romDir = Join-Path ([System.IO.Path]::GetTempPath()) 'emu68-many-roms'
     $null = New-Item -ItemType Directory -Force -Path $romDir

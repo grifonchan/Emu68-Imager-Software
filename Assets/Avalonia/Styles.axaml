@@ -53,6 +53,16 @@
     <Setter Property="BorderBrush" Value="#FFACACAC" />
   </Style>
 
+  <!-- narrow unit pickers (B/KiB/MiB/GiB): let the text use the space of the arrow column -->
+  <Style Selector="ComboBox[Width=50]">
+    <Setter Property="Padding" Value="4,1,-20,1" />
+  </Style>
+  <Style Selector="ComboBox[Width=50] /template/ PathIcon#DropDownGlyph">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+  </Style>
+
   <Style Selector="CheckBox, RadioButton">
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Padding" Value="4,0,0,0" />
