@@ -90,6 +90,14 @@ function Start-HSTCommands {
         }
         if ($line -match '\[.*?ERR\]') {
             Write-ErrorMessage -Message "Error running HST Imager to write image! Error was: $line"
+            if ($IsLinux) {
+                # HST prints the reason (missing file, bad path...) on the lines after the first ERR line: show them
+                $DetailLines = 0
+                while ((($more = $process.StandardOutput.ReadLine()) -ne $null) -and $DetailLines -lt 40) {
+                    if ($loggingEnabled){ $streamWriter.WriteLine($more) }
+                    if ($more.Trim()) { Write-ErrorMessage -Message "    $more"; $DetailLines++ }
+                }
+            }
 
             Write-Progress -Activity $ActivityDescription -Completed
             if ($loggingEnabled){
@@ -98,6 +106,9 @@ function Start-HSTCommands {
             
             Write-ErrorMessage -Message "Examine the HST script run at $([System.IO.Path]::GetFullPath($HSTCommandScriptPath)) for issues. Running this script on a terminal with Admin access by navigating"
             Write-ErrorMessage -Message "to the HST Imager folder at `"$([System.IO.Path]::GetFullPath((split-path $Script:ExternalProgramSettings.HSTImagerPath -Parent)))`" and running the command:"
+            if ($IsLinux) {
+                Write-ErrorMessage -Message "(Linux: run it from the Emu68 Imager folder with:  ./Programs/Linux/HSTImager/hst.imager script ./Temp/HSTCommandstoRun.txt )"
+            }
             Write-ErrorMessage -Message "HST.imager -script `"$([System.IO.Path]::GetFullPath($HSTCommandScriptPath))`" "
             Write-ErrorMessage -Message "will retry the attempt to write the image and show a log with more detailed information."
             exit            
