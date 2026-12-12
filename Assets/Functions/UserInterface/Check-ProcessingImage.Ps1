@@ -44,6 +44,17 @@ function Check-ProcessingImage {
            }        
     
            if ($Script:GUIActions.DiskSizeSelected){
+
+               # HST Imager cannot format a FAT32 partition smaller than 65536 sectors (32 MiB);
+               # catch it here instead of failing in the middle of writing the image.
+               $FAT32MinimumBytes = 65536 * 512
+               $Script:GUICurrentStatus.GPTMBRPartitionsandBoundaries | Where-Object {
+                   $_.Partition.PartitionSubType -eq 'FAT32' -and $_.Partition.ImportedPartition -ne $true -and [int64]$_.Partition.PartitionSizeBytes -lt $FAT32MinimumBytes
+               } | ForEach-Object {
+                   $SizeMiB = [math]::Round(([int64]$_.Partition.PartitionSizeBytes) / 1MB, 1)
+                   $null = $Script:GUICurrentStatus.IssuesFoundBeforeProcessing.Rows.Add("Disk Setup","The FAT32 partition '$($_.Partition.VolumeName)' is $SizeMiB MiB; FAT32 needs at least 32 MiB. Make the disk/image or the partition bigger")
+                   $Script:GUICurrentStatus.ProcessImageStatus = $false
+               }
                
                if ($Script:GUIActions.InstallOSFiles -eq $true){
                    $SystemDeviceName = ((Get-InputFileCSV -CSV 'DiskDefaults') | Where-Object {$_.Disk -eq 'System'}).DeviceName
