@@ -1,0 +1,47 @@
+01:14:11 window shown: 'Kickstarts to be used'
+01:14:13 [Kickstarts to be used] wait
+01:14:15 [Kickstarts to be used] shot
+01:14:15 screenshot /home/runner/work/_temp/shots/dialogs/01_Kickstarts_to_be_used.png
+01:14:17 [Kickstarts to be used] close
+01:14:17 screenshot /home/runner/work/_temp/shots/dialogs/02_Kickstarts_to_be_used_final.png
+01:14:17 window shown: 'ADFs to be used'
+01:14:19 [ADFs to be used] wait
+01:14:21 [ADFs to be used] shot
+01:14:21 screenshot /home/runner/work/_temp/shots/dialogs/03_ADFs_to_be_used.png
+01:14:23 [ADFs to be used] close
+01:14:23 screenshot /home/runner/work/_temp/shots/dialogs/04_ADFs_to_be_used_final.png
+01:14:24 window shown: 'GridClickTest'
+01:14:26 [GridClickTest] wait
+01:14:28 [GridClickTest] xclickgrid:Datagrid_Packages:0:0
+01:14:28 xclickgrid Datagrid_Packages row 0 col 0 -> 336,413; under pointer: Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox# < DataGridCell# < DataGridCellsPresenter#PART_CellsPresenter < 
+01:14:28   [GridClickTest] pressed t=543630 clicks=1 source Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox# < DataGridCell# < DataGridCellsPresenter#PART_CellsPresenter <  captured Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox# < DataGridCell# < DataGridCellsPresenter#PART_CellsPresenter <  handled False
+01:14:28   [GridClickTest] released t=543630 source Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox# < DataGridCell# < DataGridCellsPresenter#PART_CellsPresenter <  captured Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox# < DataGridCell# < DataGridCellsPresenter#PART_CellsPresenter <  handled False
+01:14:28   [GridClickTest] released (bubble end) handled True
+01:14:30 [GridClickTest] wait
+01:14:32 [GridClickTest] xclickgrid:Datagrid_Packages:1:0
+01:14:32 xclickgrid Datagrid_Packages row 1 col 0 -> 336,435; under pointer: Path#CheckGlyph < Panel# < Viewbox# < Grid# < Grid#RootGrid < CheckBox# < 
+01:14:32   [GridClickTest] pressed t=547737 clicks=1 source Path#CheckGlyph < Panel# < Viewbox# < Grid# < Grid#RootGrid < CheckBox# <  captured Path#CheckGlyph < Panel# < Viewbox# < Grid# < Grid#RootGrid < CheckBox# <  handled False
+01:14:32   [GridClickTest] released t=547737 source Path#CheckGlyph < Panel# < Viewbox# < Grid# < Grid#RootGrid < CheckBox# <  captured Path#CheckGlyph < Panel# < Viewbox# < Grid# < Grid#RootGrid < CheckBox# <  handled False
+01:14:32   [GridClickTest] released (bubble end) handled True
+01:14:34 [GridClickTest] wait
+01:14:36 [GridClickTest] shot
+01:14:36 screenshot /home/runner/work/_temp/shots/dialogs/05_GridClickTest.png
+01:14:38 [GridClickTest] close
+01:14:38 screenshot /home/runner/work/_temp/shots/dialogs/06_GridClickTest_final.png
+01:14:38 window shown: 'Add Partition'
+01:14:40 [Add Partition] wait
+01:14:42 [Add Partition] shot
+01:14:42 screenshot /home/runner/work/_temp/shots/dialogs/07_Add_Partition.png
+01:14:44 [Add Partition] click:OK_Button
+01:14:45 window shown: 'Finding Kickstart'
+01:14:47 [Finding Kickstart] wait
+01:14:49 [Finding Kickstart] shot
+01:14:49 screenshot /home/runner/work/_temp/shots/dialogs/08_Finding_Kickstart.png
+01:14:51 [Finding Kickstart] close
+01:14:51 screenshot /home/runner/work/_temp/shots/dialogs/09_Finding_Kickstart_final.png
+01:14:51 window shown: 'Exceeded file limits!'
+01:14:53 [Exceeded file limits!] wait
+01:14:55 [Exceeded file limits!] shot
+01:14:55 screenshot /home/runner/work/_temp/shots/dialogs/10_Exceeded_file_limits_.png
+01:14:57 [Exceeded file limits!] close
+01:14:57 screenshot /home/runner/work/_temp/shots/dialogs/11_Exceeded_file_limits__final.png

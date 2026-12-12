@@ -1,0 +1,47 @@
+01:15:01 window shown: 'Disclaimer and Start Mode'
+01:15:03 [Disclaimer and Start Mode] wait
+01:15:05 [Disclaimer and Start Mode] shot
+01:15:05 screenshot /home/runner/work/_temp/shots/e2e/01_Disclaimer_and_Start_Mode.png
+01:15:07 [Disclaimer and Start Mode] click:Button_Acknowledge_Advanced
+01:15:16 window shown: 'Emu68 Imager'
+01:15:18 [Emu68 Imager] wait
+01:15:20 [Emu68 Imager] wait
+01:15:22 [Emu68 Imager] xclick:LowSpeed_CheckBox
+01:15:22 xclick LowSpeed_CheckBox at 919,657 (visible=True, enabled=True, hit=True)
+01:15:22   element under the pointer: Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid# < HeaderedContentControl#SettingsSDCard_GroupBox < 
+01:15:22   open popups: none; focused: (nothing)
+01:15:22   modal depth 1, main loop depth 1
+01:15:23   [Emu68 Imager] pressed t=598022 clicks=1 source Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid# < HeaderedContentControl#SettingsSDCard_GroupBox <  captured Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid# < HeaderedContentControl#SettingsSDCard_GroupBox <  handled False
+01:15:23   [Emu68 Imager] released t=598022 source Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid# < HeaderedContentControl#SettingsSDCard_GroupBox <  captured Border#NormalRectangle < Grid# < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid# < HeaderedContentControl#SettingsSDCard_GroupBox <  handled False
+01:15:23   LowSpeed_CheckBox IsCheckedChanged -> False
+01:15:23   [Emu68 Imager] released (bubble end) handled True
+01:15:25 [Emu68 Imager] wait
+01:15:27 [Emu68 Imager] state:LowSpeed_CheckBox
+01:15:27 LowSpeed_CheckBox.IsChecked = False
+01:15:29 [Emu68 Imager] click:Button_SetupDisk
+01:15:31 [Emu68 Imager] wait
+01:15:33 [Emu68 Imager] select:MediaSelect_Type_DropDown:Image
+01:15:33 select Image in MediaSelect_Type_DropDown
+01:15:33   tooltip OPEN on ComboBox#AddNewAmigaPartition_DropDown < Grid# < HeaderedContentControl#Amiga_GroupBox < Grid#Window_Partitioning < Grid#Main < Window# <  (attached=True)
+01:15:35 [Emu68 Imager] wait
+01:15:37 [Emu68 Imager] shot
+01:15:37 screenshot /home/runner/work/_temp/shots/e2e/02_Emu68_Imager.png
+01:15:39 [Emu68 Imager] click:Button_SetImageSize
+01:15:39 window shown: 'Set Image Size'
+01:15:41 [Set Image Size] wait
+01:15:43 [Set Image Size] type:Input_ImageSize_Value:8
+01:15:43 typed '8' in Input_ImageSize_Value
+01:15:45 [Set Image Size] shot
+01:15:45 screenshot /home/runner/work/_temp/shots/e2e/03_Set_Image_Size.png
+01:15:47 [Set Image Size] click:OK_Button
+01:15:50 [Emu68 Imager] wait
+01:15:52 [Emu68 Imager] wait
+01:15:54 [Emu68 Imager] shot
+01:15:54 screenshot /home/runner/work/_temp/shots/e2e/04_Emu68_Imager.png
+01:15:56 [Emu68 Imager] click:Button_StartPage
+01:15:56   tooltip closed on ComboBox#AddNewAmigaPartition_DropDown < Grid# < HeaderedContentControl#Amiga_GroupBox < Grid#Window_Partitioning <  (attached=False)
+01:15:58 [Emu68 Imager] wait
+01:16:00 [Emu68 Imager] shot
+01:16:00 screenshot /home/runner/work/_temp/shots/e2e/05_Emu68_Imager.png
+01:16:02 [Emu68 Imager] close
+01:16:02 screenshot /home/runner/work/_temp/shots/e2e/06_Emu68_Imager_final.png

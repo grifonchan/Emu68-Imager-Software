@@ -1,0 +1,48 @@
+Emu68 Imager Log
+        
+Log created at: 01:14:09
+        
+Script Version: 2.2.13.2 
+Script Path: /home/runner/work/Emu68-Imager-Software/Emu68-Imager-Software
+Windows Version: Ubuntu 24.04.5 LTS
+Windows Locale Details:  (Invariant Language (Invariant Country))
+Powershell version used is: 7.6
+Architecture is: 64-bit 
+.Net Framework Release installed is: n/a (.NET 10.0.15) 
+
+	Downloading latest version of input files
+	Importing: OSFilestoInstall
+	Importing: PackagestoInstall
+	Importing: OSVersionstoInstall
+	Importing: StartupFiles
+	Importing: ScreenModesWB
+	Importing: ScreenModes
+	Importing: IconPositions
+	Importing: DiskDefaults
+	Importing: IconSets
+	Importing: AminetMirrors
+	Importing: FileSystems
+	Importing: InstallMediaHashes
+	Importing: ROMHashes
+	Importing: FoldersToAdd
+	Importing: Packages
+	Importing: InfoFiles
+	Importing: ScriptModify
+	Importing: FileContentsModifyPath
+	Importing: OSSources
+	Importing: PackageSources
+	Importing: Emu68Versions
+	Importing: PoseidonVersions
+	Importing: NetworkStackVersions
+	Importing: MUIVersions
+	Importing: GENETVersions
+	Importing: USBStackVersions
+	Importing: DiskTypes
+	Importing: PartitionTypes
+	Importing: KickstartComponents
+	Importing: OSLanguages
+	Importing: PackageLanguages
+	Importing: P96Resolutions
+	Importing: AHIVersions
+	Importing: DiskIcons
+	Importing: RTGVersions

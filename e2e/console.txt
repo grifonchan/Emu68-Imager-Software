@@ -1,0 +1,150 @@
+[input] window 'Disclaimer and Start Mode' scaling 1
+[input] 'Disclaimer and Start Mode' click on Button#Button_Acknowledge_Advanced < Grid < Window#Disclaimer
+
+[Section: 1 of 4]: 	 Starting Task: Reading Emu68 Imager Configuration file
+
+	Github API Token set
+	AllowVirtualDrives set
+[Section: 1 of 4]: 	 Task Reading Emu68 Imager Configuration file - Completed
+
+[Section: 2 of 4]: 	 Starting Task: Checking Prerequisites for Using Emu68 Imager
+
+
+[Subtask: 1 of 3]: 	 Starting Subtask: Initial checks
+
+
+[Subtask: 2 of 3]: 	 Starting Subtask: Testing accessibility of servers
+
+	Testing accessibility of servers. Note, this is an indication only
+
+	Testing connection to github.com
+	Connection to github.com successful
+	Testing connection to aminet.net
+	Connection to aminet.net successful
+	Testing connection to ftp2.grandis.nu
+	Connection to ftp2.grandis.nu successful
+	Testing connection to dropbox.com
+	Connection to dropbox.com successful
+	Testing connection to dopus.free.fr
+[WARNING] 	 Connection to dopus.free.fr unsuccessful! Possible connection issues with site.
+	Testing connection to ibrowse-dev.net
+	Connection to ibrowse-dev.net successful
+
+[Subtask: 3 of 3]: 	 Starting Subtask: Checking required files for parallel processing
+
+	Checking required files for parallel processing
+[Section: 2 of 4]: 	 Task Checking Prerequisites for Using Emu68 Imager - Completed
+
+[Section: 3 of 4]: 	 Starting Task: Checking for any unrequired files and removing
+
+[Section: 3 of 4]: 	 Task Checking for any unrequired files and removing - Completed
+
+[Section: 4 of 4]: 	 Starting Task: Startup Checks
+
+
+[Subtask: 1 of 3]: 	 Starting Subtask: Creating Default Folders
+
+	Checking for existence of default folders
+
+	Folder Settings does not exist! Creating folder.
+	Folder SavedOutputImages does not exist! Creating folder.
+	Folder InstallMedia does not exist! Creating folder.
+	Folder ImportFiles does not exist! Creating folder.
+	Folder Kickstarts does not exist! Creating folder.
+	Folder FileSystems does not exist! Creating folder.
+	Folder AmigaFileSystems does not exist! Creating folder.
+	Folder Temp does not exist! Creating folder.
+	Checking for existence of default folders - Complete
+
+	Checking for temporary files from previous use and removing
+
+	Removal of temporary files complete 
+
+[Subtask: 2 of 3]: 	 Starting Subtask: Creating Input Files
+
+	Downloading latest version of input files
+	Importing: OSFilestoInstall
+	Importing: PackagestoInstall
+	Importing: OSVersionstoInstall
+	Importing: StartupFiles
+	Importing: ScreenModesWB
+	Importing: ScreenModes
+	Importing: IconPositions
+	Importing: DiskDefaults
+	Importing: IconSets
+	Importing: AminetMirrors
+	Importing: FileSystems
+	Importing: InstallMediaHashes
+	Importing: ROMHashes
+	Importing: FoldersToAdd
+	Importing: Packages
+	Importing: InfoFiles
+	Importing: ScriptModify
+	Importing: FileContentsModifyPath
+	Importing: OSSources
+	Importing: PackageSources
+	Importing: Emu68Versions
+	Importing: PoseidonVersions
+	Importing: NetworkStackVersions
+	Importing: MUIVersions
+	Importing: GENETVersions
+	Importing: USBStackVersions
+	Importing: DiskTypes
+	Importing: PartitionTypes
+	Importing: KickstartComponents
+	Importing: OSLanguages
+	Importing: PackageLanguages
+	Importing: P96Resolutions
+	Importing: AHIVersions
+	Importing: DiskIcons
+	Importing: RTGVersions
+
+[Subtask: 3 of 3]: 	 Starting Subtask: Getting Startup Files
+
+	Downloading HST-Amiga for Linux (0.6.236 *_console_linux_x64.zip)
+	Retrieving Github information for Repository: https://api.github.com/repos/henrikstengaard/hst-amiga/releases Name: "*_console_linux_x64.zip"
+	Using specified release
+	Using Tag: 0.6.236
+	Found URL: https://github.com/henrikstengaard/hst-amiga/releases/download/0.6.236/hst-amiga_v0.6.236-be46479_console_linux_x64.zip
+
+	Download of file: "HST-Amiga-linux.zip"
+	Trying to download from: https://github.com/henrikstengaard/hst-amiga/releases/download/0.6.236/hst-amiga_v0.6.236-be46479_console_linux_x64.zip
+	Download completed
+	Downloading HST-Imager for Linux (2.0.719 *_console_linux_x64.zip)
+	Retrieving Github information for Repository: https://api.github.com/repos/henrikstengaard/hst-imager/releases Name: "*_console_linux_x64.zip"
+	Using specified release
+	Using Tag: 2.0.719
+	Found URL: https://github.com/henrikstengaard/hst-imager/releases/download/2.0.719/hst-imager_v2.0.719-4056377_console_linux_x64.zip
+
+	Download of file: "HST-Imager-linux.zip"
+	Trying to download from: https://github.com/henrikstengaard/hst-imager/releases/download/2.0.719/hst-imager_v2.0.719-4056377_console_linux_x64.zip
+	Download completed
+
+	Starting check of Package: PFS3AIO
+	Checking file: Pfs3aio
+
+	PFS3AIO does not exist! Package will be installed.
+	Downloading required files
+
+	Download of file: "PFS3AIO.lha"
+	Trying to download from: https://aminet.net/disk/misc/pfs3aio.lha
+	Download completed
+	Extracting PFS3AIO
+[Section: 4 of 4]: 	 Task Startup Checks - Completed
+	Loading Emu68 Imager UI...
+[input] RadioButton#MUIVersion_38 < Grid < HeaderedContentControl#SettingsMUIVersion_GroupBox < Grid#Window_StartPage IsChecked -> True
+[input] RadioButton#AHIVersion_RadioButtonNone < Grid < HeaderedContentControl#SettingsAHIVersion_GroupBox < Grid#Window_StartPage IsChecked -> True
+[input] CheckBox#LowSpeed_CheckBox < Grid < HeaderedContentControl#SettingsSDCard_GroupBox < Grid#Window_StartPage IsChecked -> True
+[input] CheckBox#EnableBuptest_CheckBox < Grid < HeaderedContentControl#SettingsSDCard_GroupBox < Grid#Window_StartPage IsChecked -> True
+[input] RadioButton#WorkbenchOutput_RadioButtonNative < Grid < HeaderedContentControl#SettingsScreenWB_GroupBox < Grid#Window_StartPage IsChecked -> True
+[input] window 'Emu68 Imager' scaling 1
+[input] 'Emu68 Imager' pressed at 819, 607 on Border#NormalRectangle < Grid < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid (captured: Border#NormalRectangle < Grid < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid, pointer Mouse)
+[input] 'Emu68 Imager' released at 819, 607 on Border#NormalRectangle < Grid < Grid#RootGrid < CheckBox#LowSpeed_CheckBox < Grid
+[input] CheckBox#LowSpeed_CheckBox < Grid < HeaderedContentControl#SettingsSDCard_GroupBox < Grid#Window_StartPage < Grid#Main IsChecked -> False
+[input] 'Emu68 Imager' click on CheckBox#LowSpeed_CheckBox < Grid < HeaderedContentControl#SettingsSDCard_GroupBox < Grid#Window_StartPage < Grid#Main
+[input] 'Emu68 Imager' click on Button#Button_SetupDisk < Grid#Main < Window
+[input] window 'Set Image Size' scaling 1
+[input] 'Set Image Size' click on Button#OK_Button < Grid#Main < Window#Window
+[input] 'Emu68 Imager' click on Button#Button_SetImageSize < Grid < HeaderedContentControl#DiskSizeImage_GroupBox < Grid#Window_Partitioning < Grid#Main
+[input] 'Emu68 Imager' click on Button#Button_StartPage < Grid#Main < Window
+[ERROR] 	 User Quit Tool! Exiting!
